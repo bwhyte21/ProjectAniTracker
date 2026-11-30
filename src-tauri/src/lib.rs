@@ -3,6 +3,8 @@ mod db;
 mod library;
 
 use serde::Serialize;
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconEvent};
 use tauri::Manager;
 use tauri_plugin_log::{Target, TargetKind};
 
@@ -52,6 +54,35 @@ pub fn run() {
             let config_dir = app.path().app_config_dir()?;
             let state = tauri::async_runtime::block_on(db::init_db(&config_dir));
             app.manage(state);
+
+            // The tray icon itself comes from the `trayIcon` config; the
+            // menu and click handlers are attached here. TrayIconEvent
+            // (left click) is not emitted on Linux, but the context menu
+            // still shows on right click there.
+            if let Some(tray) = app.tray_by_id("main") {
+                let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+                let menu = Menu::with_items(app, &[&quit])?;
+                tray.set_menu(Some(menu))?;
+                tray.on_menu_event(|app, event| {
+                    if event.id() == "quit" {
+                        app.exit(0);
+                    }
+                });
+                tray.on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        if let Some(window) = tray.app_handle().get_webview_window("main") {
+                            let _ = window.show();
+                            let _ = window.unminimize();
+                            let _ = window.set_focus();
+                        }
+                    }
+                });
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

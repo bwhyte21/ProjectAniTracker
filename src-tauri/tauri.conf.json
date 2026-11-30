@@ -19,6 +19,13 @@
         "center": true
       }
     ],
+    "trayIcon": {
+      "id": "main",
+      "iconPath": "icons/32x32.png",
+      "iconAsTemplate": false,
+      "showMenuOnLeftClick": false,
+      "tooltip": "AniTracker"
+    },
     "security": {
       "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' asset: https://asset.localhost http://asset.localhost https://*.anilist.co; connect-src 'self' ipc: http://ipc.localhost https://graphql.anilist.co; font-src 'self'",
       "assetProtocol": {
