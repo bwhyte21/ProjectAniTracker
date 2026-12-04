@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// The client paces requests with module-level state (lastRequestAt), which
-// fake timers would otherwise leak across tests as an ever-growing gap, so
+// The client paces requests with module-level token-bucket state, which
+// fake timers would otherwise leak across tests as a drained bucket, so
 // every test loads a fresh module registry and asserts against that instance.
 beforeEach(() => {
   vi.useFakeTimers();
@@ -22,24 +22,24 @@ function loadModules() {
   ]).then(([client, hooks]) => ({ client, hooks }));
 }
 
-// The client paces requests at least this far apart (MIN_REQUEST_GAP_MS in
-// client.ts).
-const QUEUE_GAP_MS = 2500;
 // REQUEST_TIMEOUT_MS in client.ts.
 const REQUEST_TIMEOUT_MS = 10000;
 
-// Starts a request and advances fake timers past the client's inter-request
-// pacing so the fetch itself runs. Every test expects a rejection; the cast
-// is safe because each test asserts the concrete instanceof right after.
+// Starts a request and flushes microtasks so the fetch itself runs. The
+// idle bucket dispatches without delay, so no timer advancement is needed.
+// Handlers attach synchronously, before the flush, because a rejection
+// that lands while the test is awaiting would otherwise be unhandled.
+// Every test expects a rejection; the cast is safe because each test
+// asserts the concrete instanceof right after.
 async function startRequest(anilistRequest: (query: string) => Promise<unknown>): Promise<Error> {
-  const result = anilistRequest("query { A }");
-  await vi.advanceTimersByTimeAsync(QUEUE_GAP_MS + 1);
-  return result.then(
+  const captured = anilistRequest("query { A }").then(
     () => {
       throw new Error("expected the request to reject");
     },
     (e: unknown) => e as Error,
   );
+  await vi.advanceTimersByTimeAsync(0);
+  return captured;
 }
 
 describe("anilistRequest error types", () => {
@@ -56,12 +56,15 @@ describe("anilistRequest error types", () => {
     vi.stubGlobal("fetch", fetchMock);
     const { client, hooks } = await loadModules();
     const result = client.anilistRequest("query { A }");
-    await vi.advanceTimersByTimeAsync(QUEUE_GAP_MS + 1);
+    // Handler attaches before the timer advancement so the timeout
+    // rejection is never unhandled.
+    const settled = result.catch((e: unknown) => e as Error);
+    await vi.advanceTimersByTimeAsync(0);
     // The fetch must have actually started; otherwise a missing
     // AbortSignal.timeout would throw before the call for the wrong pass.
     expect(fetchMock).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
-    const error = (await result.catch((e: unknown) => e)) as Error;
+    const error = (await settled) as Error;
     expect(error).toBeInstanceOf(client.AniListNetworkError);
     expect(hooks.retryNetworkErrors(0, error)).toBe(true);
   });
@@ -130,5 +133,95 @@ describe("retryNetworkErrors", () => {
     expect(hooks.retryNetworkErrors(0, new client.AniListRateLimitError(30))).toBe(false);
     expect(hooks.retryNetworkErrors(0, new client.AniListError("Not found."))).toBe(false);
     expect(hooks.retryNetworkErrors(0, new Error("unexpected IPC failure"))).toBe(false);
+  });
+});
+
+// Token-bucket constants in client.ts.
+const TOKEN_CAPACITY = 8;
+const TOKEN_REFILL_MS = 2100;
+
+function okFetch(): ReturnType<typeof vi.fn> {
+  // A fresh Response per call: a body can only be read once, and the burst
+  // tests issue many concurrent requests against the same mock.
+  return vi
+    .fn()
+    .mockImplementation(() =>
+      Promise.resolve(new Response(JSON.stringify({ data: { ok: true } }), { status: 200 })),
+    );
+}
+
+describe("token bucket pacing", () => {
+  it("dispatches without delay when the bucket is idle", async () => {
+    const fetchMock = okFetch();
+    vi.stubGlobal("fetch", fetchMock);
+    const { client } = await loadModules();
+    const result = client.anilistRequest<{ ok: boolean }>("query { A }");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await expect(result).resolves.toEqual({ ok: true });
+  });
+
+  it("paces sustained requests at the refill interval once drained", async () => {
+    const fetchMock = okFetch();
+    vi.stubGlobal("fetch", fetchMock);
+    const { client } = await loadModules();
+    const request = () => client.anilistRequest("query { A }");
+
+    const burst = Array.from({ length: TOKEN_CAPACITY }, request);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchMock).toHaveBeenCalledTimes(TOKEN_CAPACITY);
+
+    // Four more requests queue behind the drained bucket and dispatch one
+    // per refill interval.
+    const paced = Array.from({ length: 4 }, request);
+    await vi.advanceTimersByTimeAsync(TOKEN_REFILL_MS - 1);
+    expect(fetchMock).toHaveBeenCalledTimes(TOKEN_CAPACITY);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fetchMock).toHaveBeenCalledTimes(TOKEN_CAPACITY + 1);
+    await vi.advanceTimersByTimeAsync(TOKEN_REFILL_MS);
+    expect(fetchMock).toHaveBeenCalledTimes(TOKEN_CAPACITY + 2);
+    await vi.advanceTimersByTimeAsync(TOKEN_REFILL_MS);
+    expect(fetchMock).toHaveBeenCalledTimes(TOKEN_CAPACITY + 3);
+    await vi.advanceTimersByTimeAsync(TOKEN_REFILL_MS);
+    expect(fetchMock).toHaveBeenCalledTimes(TOKEN_CAPACITY + 4);
+
+    await Promise.all([...burst, ...paced]);
+  });
+
+  it("delays the next request until a token refills when drained", async () => {
+    const fetchMock = okFetch();
+    vi.stubGlobal("fetch", fetchMock);
+    const { client } = await loadModules();
+    const request = () => client.anilistRequest("query { A }");
+
+    const burst = Array.from({ length: TOKEN_CAPACITY }, request);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchMock).toHaveBeenCalledTimes(TOKEN_CAPACITY);
+
+    const delayed = request();
+    await vi.advanceTimersByTimeAsync(TOKEN_REFILL_MS - 1);
+    expect(fetchMock).toHaveBeenCalledTimes(TOKEN_CAPACITY);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fetchMock).toHaveBeenCalledTimes(TOKEN_CAPACITY + 1);
+
+    await Promise.all([...burst, delayed]);
+  });
+
+  it("refills while idle, so a request after a pause dispatches immediately", async () => {
+    const fetchMock = okFetch();
+    vi.stubGlobal("fetch", fetchMock);
+    const { client } = await loadModules();
+    const request = () => client.anilistRequest("query { A }");
+
+    const burst = Array.from({ length: TOKEN_CAPACITY }, request);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchMock).toHaveBeenCalledTimes(TOKEN_CAPACITY);
+
+    await vi.advanceTimersByTimeAsync(3 * TOKEN_REFILL_MS);
+    const afterPause = [request(), request()];
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchMock).toHaveBeenCalledTimes(TOKEN_CAPACITY + 2);
+
+    await Promise.all([...burst, ...afterPause]);
   });
 });

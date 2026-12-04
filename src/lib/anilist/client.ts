@@ -1,5 +1,10 @@
 const ANILIST_ENDPOINT = "https://graphql.anilist.co";
-const MIN_REQUEST_GAP_MS = 2500;
+// Token bucket: burst capacity 8, one token per 2100ms (~28.5/min, under
+// AniList's verified 30/min limit). An idle app serves requests immediately;
+// sustained scrolling paces itself just under the limit. Best-effort only --
+// the 429/Retry-After path stays authoritative.
+const TOKEN_CAPACITY = 8;
+const TOKEN_REFILL_MS = 2100;
 const REQUEST_TIMEOUT_MS = 10000;
 const DEFAULT_RETRY_AFTER_SECONDS = 60;
 
@@ -35,11 +40,39 @@ interface GraphQLError {
   status?: number;
 }
 
-let lastRequestAt = 0;
-let queueTail: Promise<void> = Promise.resolve();
+let tokens = TOKEN_CAPACITY;
+let lastRefillAt = 0;
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Refills the bucket from the time elapsed since the last refill point,
+// keeping the sub-interval remainder so fractional idle time is not lost.
+function refill(now: number): void {
+  if (lastRefillAt === 0) {
+    lastRefillAt = now;
+    return;
+  }
+  const refilled = Math.floor((now - lastRefillAt) / TOKEN_REFILL_MS);
+  if (refilled > 0) {
+    tokens = Math.min(TOKEN_CAPACITY, tokens + refilled);
+    lastRefillAt += refilled * TOKEN_REFILL_MS;
+  }
+}
+
+async function acquireToken(): Promise<void> {
+  for (;;) {
+    const now = Date.now();
+    refill(now);
+    if (tokens >= 1) {
+      tokens -= 1;
+      return;
+    }
+    // Concurrent waiters wake on the same refill; the loop re-checks so
+    // only one takes each token and the rest wait for the next refill.
+    await delay(lastRefillAt + TOKEN_REFILL_MS - now);
+  }
 }
 
 function timeoutAfter(ms: number): Promise<never> {
@@ -130,18 +163,5 @@ export function anilistRequest<T>(
   query: string,
   variables: Record<string, unknown> = {},
 ): Promise<T> {
-  const run = async (): Promise<T> => {
-    const gap = lastRequestAt + MIN_REQUEST_GAP_MS - Date.now();
-    if (gap > 0) {
-      await delay(gap);
-    }
-    lastRequestAt = Date.now();
-    return fetchAniList<T>(query, variables);
-  };
-  const result = queueTail.then(run);
-  queueTail = result.then(
-    () => undefined,
-    () => undefined,
-  );
-  return result;
+  return acquireToken().then(() => fetchAniList<T>(query, variables));
 }

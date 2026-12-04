@@ -22,6 +22,10 @@ export function retryNetworkErrors(failureCount: number, error: Error): boolean 
 // the app-wide networkMode "always" (local IPC must run offline) would
 // silently disable reconnect refetches, so every hook opts back in.
 
+// Browse data changes slowly; five minutes is fresh enough that focus
+// refetches stop consuming request budget (Phase 27).
+const BROWSE_STALE_TIME_MS = 5 * 60 * 1000;
+
 export function useSearchAnime(filters: SearchAnimeFilters) {
   const hasQuery =
     filters.search.trim().length > 0 ||
@@ -46,6 +50,7 @@ export function useGenreCollection() {
     queryKey: ["anilist", "genres"],
     queryFn: genreCollection,
     retry: retryNetworkErrors,
+    staleTime: BROWSE_STALE_TIME_MS,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
   });
@@ -56,6 +61,7 @@ export function useTrendingAnime() {
     queryKey: ["anilist", "trending"],
     queryFn: trendingAnime,
     retry: retryNetworkErrors,
+    staleTime: BROWSE_STALE_TIME_MS,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
   });
@@ -67,6 +73,7 @@ export function useSeasonalPopularAnime() {
     queryKey: ["anilist", "seasonal", season, seasonYear],
     queryFn: seasonalPopularAnime,
     retry: retryNetworkErrors,
+    staleTime: BROWSE_STALE_TIME_MS,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
   });
@@ -77,6 +84,7 @@ export function useTopAnime(count: number) {
     queryKey: ["anilist", "top", count],
     queryFn: () => topAnime(count),
     retry: retryNetworkErrors,
+    staleTime: BROWSE_STALE_TIME_MS,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
   });
