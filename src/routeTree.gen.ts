@@ -16,6 +16,7 @@ import { Route as SearchRouteImport } from './routes/search'
 import { Route as SeasonRouteImport } from './routes/season'
 import { Route as TopRouteImport } from './routes/top'
 import { Route as TrendingRouteImport } from './routes/trending'
+import { Route as UpcomingRouteImport } from './routes/upcoming'
 import { Route as AnimeIdRouteImport } from './routes/anime.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -53,6 +54,11 @@ const TrendingRoute = TrendingRouteImport.update({
   path: '/trending',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UpcomingRoute = UpcomingRouteImport.update({
+  id: '/upcoming',
+  path: '/upcoming',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AnimeIdRoute = AnimeIdRouteImport.update({
   id: '/anime/$id',
   path: '/anime/$id',
@@ -67,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/season': typeof SeasonRoute
   '/top': typeof TopRoute
   '/trending': typeof TrendingRoute
+  '/upcoming': typeof UpcomingRoute
   '/anime/$id': typeof AnimeIdRoute
 }
 export interface FileRoutesByTo {
@@ -77,6 +84,7 @@ export interface FileRoutesByTo {
   '/season': typeof SeasonRoute
   '/top': typeof TopRoute
   '/trending': typeof TrendingRoute
+  '/upcoming': typeof UpcomingRoute
   '/anime/$id': typeof AnimeIdRoute
 }
 export interface FileRoutesById {
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   '/season': typeof SeasonRoute
   '/top': typeof TopRoute
   '/trending': typeof TrendingRoute
+  '/upcoming': typeof UpcomingRoute
   '/anime/$id': typeof AnimeIdRoute
 }
 export interface FileRouteTypes {
@@ -100,6 +109,7 @@ export interface FileRouteTypes {
     | '/season'
     | '/top'
     | '/trending'
+    | '/upcoming'
     | '/anime/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
     | '/season'
     | '/top'
     | '/trending'
+    | '/upcoming'
     | '/anime/$id'
   id:
     | '__root__'
@@ -120,6 +131,7 @@ export interface FileRouteTypes {
     | '/season'
     | '/top'
     | '/trending'
+    | '/upcoming'
     | '/anime/$id'
   fileRoutesById: FileRoutesById
 }
@@ -131,6 +143,7 @@ export interface RootRouteChildren {
   SeasonRoute: typeof SeasonRoute
   TopRoute: typeof TopRoute
   TrendingRoute: typeof TrendingRoute
+  UpcomingRoute: typeof UpcomingRoute
   AnimeIdRoute: typeof AnimeIdRoute
 }
 
@@ -185,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrendingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/upcoming': {
+      id: '/upcoming'
+      path: '/upcoming'
+      fullPath: '/upcoming'
+      preLoaderRoute: typeof UpcomingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/anime/$id': {
       id: '/anime/$id'
       path: '/anime/$id'
@@ -203,6 +223,7 @@ const rootRouteChildren: RootRouteChildren = {
   SeasonRoute: SeasonRoute,
   TopRoute: TopRoute,
   TrendingRoute: TrendingRoute,
+  UpcomingRoute: UpcomingRoute,
   AnimeIdRoute: AnimeIdRoute,
 }
 export const routeTree = rootRouteImport

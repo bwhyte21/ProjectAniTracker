@@ -1,5 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { deriveSeason, getCurrentSeason } from "../../src/lib/anilist/season";
+import {
+  deriveSeason,
+  getCurrentSeason,
+  getNextSeason,
+  seasonBlockAfter,
+} from "../../src/lib/anilist/season";
+
+describe("getNextSeason", () => {
+  it("returns the block after the current one for each season", () => {
+    expect(getNextSeason(new Date(2026, 0, 15))).toEqual({ season: "SPRING", seasonYear: 2026 });
+    expect(getNextSeason(new Date(2026, 3, 1))).toEqual({ season: "SUMMER", seasonYear: 2026 });
+    expect(getNextSeason(new Date(2026, 6, 1))).toEqual({ season: "FALL", seasonYear: 2026 });
+    expect(getNextSeason(new Date(2026, 9, 1))).toEqual({ season: "WINTER", seasonYear: 2027 });
+  });
+
+  it("maps December to the Spring after next year's Winter block", () => {
+    expect(getNextSeason(new Date(2026, 11, 1))).toEqual({ season: "SPRING", seasonYear: 2027 });
+  });
+});
+
+describe("seasonBlockAfter", () => {
+  it("advances within the year and rolls Winter into the next year", () => {
+    expect(seasonBlockAfter({ season: "WINTER", seasonYear: 2026 })).toEqual({
+      season: "SPRING",
+      seasonYear: 2026,
+    });
+    expect(seasonBlockAfter({ season: "FALL", seasonYear: 2026 })).toEqual({
+      season: "WINTER",
+      seasonYear: 2027,
+    });
+  });
+});
 
 describe("getCurrentSeason", () => {
   it("maps January through March to Winter of the current year", () => {

@@ -12,6 +12,21 @@ export const SEASON_LABELS: Record<MediaSeason, string> = {
   FALL: "Fall",
 };
 
+const SEASON_ORDER: readonly MediaSeason[] = ["WINTER", "SPRING", "SUMMER", "FALL"];
+
+export function seasonBlockAfter(block: CurrentSeason): CurrentSeason {
+  const index = SEASON_ORDER.indexOf(block.season);
+  const season = SEASON_ORDER[(index + 1) % SEASON_ORDER.length];
+  // Winter is the only block whose label can belong to the next calendar
+  // year (the December-started block carries the next year's label).
+  const seasonYear = season === "WINTER" ? block.seasonYear + 1 : block.seasonYear;
+  return { season, seasonYear };
+}
+
+export function getNextSeason(now: Date = new Date()): CurrentSeason {
+  return seasonBlockAfter(getCurrentSeason(now));
+}
+
 export function getCurrentSeason(now: Date = new Date()): CurrentSeason {
   const month = now.getMonth() + 1;
   // AniList's live winter block spans December of the prior year, so

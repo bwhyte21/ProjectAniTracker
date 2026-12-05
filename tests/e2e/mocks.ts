@@ -7,6 +7,7 @@ import {
   seasonalMedia,
   topMedia,
   trendingMedia,
+  upcomingMedia,
 } from "./fixtures";
 
 export const ANILIST_ENDPOINT = "https://graphql.anilist.co";
@@ -185,6 +186,8 @@ async function fulfillAniList(route: Route): Promise<void> {
     data = { Page: { media: seasonalMedia } };
   } else if (query.includes("TopAnime")) {
     data = { Page: { media: topMedia } };
+  } else if (query.includes("UpcomingAnime")) {
+    data = { Page: { media: upcomingMedia } };
   } else if (query.includes("AnimeDetail")) {
     data = { Media: frierenDetail };
   } else {

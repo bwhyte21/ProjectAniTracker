@@ -32,6 +32,7 @@ const navLinks = [
   { to: "/search", label: "Search" },
   { to: "/library", label: "Library" },
   { to: "/season", label: "Season" },
+  { to: "/upcoming", label: "Upcoming" },
   { to: "/trending", label: "Trending" },
   { to: "/top", label: "Top" },
   { to: "/about", label: "About" },

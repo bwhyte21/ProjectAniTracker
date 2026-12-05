@@ -15,7 +15,7 @@ import type { AniListMedia } from "@/lib/anilist/types";
 
 interface AnimeCarouselProps {
   title: string;
-  viewMoreTo: "/season" | "/trending" | "/top";
+  viewMoreTo: "/season" | "/trending" | "/top" | "/upcoming";
   query: UseQueryResult<AniListMedia[], Error>;
 }
 
