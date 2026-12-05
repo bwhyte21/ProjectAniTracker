@@ -7,9 +7,11 @@ import {
   seasonalPopularAnime,
   topAnime,
   trendingAnime,
+  upcomingAnime,
   type SearchAnimeFilters,
 } from "./queries";
 import { getCurrentSeason } from "./season";
+import type { MediaSeason } from "./types";
 
 // Auto-retry targets transient connectivity only: at most two retries with
 // TanStack's default exponential backoff. Rate-limit and GraphQL errors are
@@ -83,6 +85,17 @@ export function useTopAnime(count: number) {
   return useQuery({
     queryKey: ["anilist", "top", count],
     queryFn: () => topAnime(count),
+    retry: retryNetworkErrors,
+    staleTime: BROWSE_STALE_TIME_MS,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+  });
+}
+
+export function useUpcomingAnime(season: MediaSeason, seasonYear: number) {
+  return useQuery({
+    queryKey: ["anilist", "upcoming", season, seasonYear],
+    queryFn: () => upcomingAnime(season, seasonYear),
     retry: retryNetworkErrors,
     staleTime: BROWSE_STALE_TIME_MS,
     refetchOnWindowFocus: true,

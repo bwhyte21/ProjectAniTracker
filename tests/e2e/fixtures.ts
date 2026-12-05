@@ -36,6 +36,30 @@ export const trendingMedia: AniListMedia[] = [cowboyBebop, frieren, spyFamily];
 export const seasonalMedia: AniListMedia[] = [spyFamily, frieren];
 export const topMedia: AniListMedia[] = [cowboyBebop, frieren, spyFamily];
 
+// Unaired shows carry a premiere date and no episode count (Phase 28).
+function unaired(
+  id: number,
+  romaji: string,
+  english: string | null,
+  year: number,
+  month: number,
+): AniListMedia {
+  return {
+    ...media(id, romaji, english, null),
+    startDate: { year, month, day: null },
+  };
+}
+
+export const frierenSeason2 = unaired(
+  154958,
+  "Sousou no Frieren Season 2",
+  "Frieren: Beyond Journey's End Season 2",
+  2027,
+  1,
+);
+export const oshiNoKoSeason3 = unaired(178324, "Oshi no Ko Season 3", null, 2026, 10);
+export const upcomingMedia: AniListMedia[] = [frierenSeason2, oshiNoKoSeason3];
+
 // Includes "Hentai" so the E2E suite exercises the client-side filter that
 // hides it while the mature-content toggle is off (Phase 11).
 export const genreCollection: string[] = [

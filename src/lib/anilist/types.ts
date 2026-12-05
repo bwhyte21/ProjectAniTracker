@@ -56,6 +56,8 @@ export interface AniListMedia {
   seasonYear: number | null;
   averageScore: number | null;
   format: MediaFormat | null;
+  // Only the upcoming query requests it; browse/search cards never have it.
+  startDate?: FuzzyDate | null;
 }
 
 export interface FuzzyDate {

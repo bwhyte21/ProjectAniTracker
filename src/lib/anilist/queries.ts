@@ -64,6 +64,28 @@ const topAnimeDocument = (isAdult: string) => `
   }
 `;
 
+// Unaired shows have no episode count, so cards in this section show the
+// premiere date from startDate instead.
+const upcomingAnimeDocument = (isAdult: string) => `
+  query UpcomingAnime($season: MediaSeason, $seasonYear: Int) {
+    Page {
+      media(
+        ${isAdult}type: ANIME
+        status: NOT_YET_RELEASED
+        season: $season
+        seasonYear: $seasonYear
+        sort: POPULARITY_DESC
+      ) {
+        ${MEDIA_FIELDS}
+        startDate {
+          year
+          month
+        }
+      }
+    }
+  }
+`;
+
 const ANIME_DETAIL_DOCUMENT = `
   query AnimeDetail($id: Int) {
     Media(id: $id, type: ANIME) {
@@ -292,6 +314,19 @@ export async function seasonalPopularAnime(): Promise<AniListMedia[]> {
 export async function topAnime(count: number): Promise<AniListMedia[]> {
   const data = await anilistRequest<unknown>(topAnimeDocument(isAdultArg()), {
     count,
+  });
+  return extractMedia(data);
+}
+
+// The NOT_YET_RELEASED filter only returns results for genuinely future
+// season blocks, so callers must pass a season that has not started yet.
+export async function upcomingAnime(
+  season: MediaSeason,
+  seasonYear: number,
+): Promise<AniListMedia[]> {
+  const data = await anilistRequest<unknown>(upcomingAnimeDocument(isAdultArg()), {
+    season,
+    seasonYear,
   });
   return extractMedia(data);
 }

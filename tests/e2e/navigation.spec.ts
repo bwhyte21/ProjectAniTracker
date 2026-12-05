@@ -22,6 +22,11 @@ test("nav links route to every page", async ({ page }) => {
   await expect(page).toHaveURL("/season");
   await expect(page.getByRole("heading", { name: "Popular This Season" })).toBeVisible();
 
+  await page.getByRole("link", { name: "Upcoming", exact: true }).click();
+  await expect(page).toHaveURL("/upcoming");
+  await expect(page.getByRole("heading", { name: "Upcoming", exact: true })).toBeVisible();
+  await expect(page.getByText("Premieres January 2027")).toBeVisible();
+
   await page.getByRole("link", { name: "Trending", exact: true }).click();
   await expect(page).toHaveURL("/trending");
   await expect(page.getByRole("heading", { name: "Trending Now" })).toBeVisible();
