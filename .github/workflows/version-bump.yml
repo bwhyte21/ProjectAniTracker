@@ -105,6 +105,17 @@ jobs:
           } > CHANGELOG.md
           rm changelog-body.md
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Format generated files
+        run: |
+          npm ci
+          npx prettier --write CHANGELOG.md package.json src-tauri/tauri.conf.json
+
       - name: Commit, tag, and push
         env:
           TAG: ${{ steps.next.outputs.tag }}
