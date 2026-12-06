@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseAnimeId, synopsisText } from "../../src/routes/anime.$id";
+import { sharedGenreCount } from "../../src/components/anime/AnimeRecommendations";
 
 describe("parseAnimeId", () => {
   it("parses positive integer strings", () => {
@@ -47,5 +48,20 @@ describe("synopsisText", () => {
 
   it("trims surrounding whitespace", () => {
     expect(synopsisText("  <p>  Hello.  </p>  ")).toBe("Hello.");
+  });
+});
+
+describe("sharedGenreCount", () => {
+  it("counts the intersection of two genre lists", () => {
+    const frieren = ["Adventure", "Drama", "Fantasy"];
+    expect(sharedGenreCount(frieren, ["Adventure", "Fantasy", "Comedy"])).toBe(2);
+    expect(sharedGenreCount(frieren, ["Action", "Mystery"])).toBe(0);
+    expect(sharedGenreCount(frieren, frieren)).toBe(3);
+  });
+
+  it("treats null genre lists as no overlap", () => {
+    expect(sharedGenreCount(null, ["Action"])).toBe(0);
+    expect(sharedGenreCount(["Action"], null)).toBe(0);
+    expect(sharedGenreCount(null, null)).toBe(0);
   });
 });

@@ -24,6 +24,7 @@ interface IpcPayload {
   status?: string;
   episodesSeen?: number;
   dir?: string | null;
+  url?: string;
 }
 
 // The row shape Rust returns: snake_case on both sides (AGENTS.md).
@@ -58,6 +59,7 @@ function ipcHandler(cmd: string, payload: IpcPayload | undefined): unknown {
     __E2E_DB_LOCATION?: MockDbLocation;
     __E2E_DB_PICK?: string | null;
     __E2E_DB_SET_CALLS?: (string | null)[];
+    __E2E_OPEN_URLS?: string[];
   };
   const db = (w.__E2E_LIBRARY ??= []);
   switch (cmd) {
@@ -134,6 +136,11 @@ function ipcHandler(cmd: string, payload: IpcPayload | undefined): unknown {
     // directory and leave it unset to simulate cancelling the picker.
     case "plugin:dialog|open":
       return w.__E2E_DB_PICK ?? null;
+    // Cast biography links open through tauri-plugin-opener; the URLs are
+    // recorded so tests can assert what the app asked the OS to open.
+    case "plugin:opener|open_url":
+      (w.__E2E_OPEN_URLS ??= []).push(payload?.url ?? "");
+      return null;
     // The app logs surfaced errors through tauri-plugin-log's JS bindings
     // (Phase 20); accept the command so the browser build's log calls
     // resolve instead of rejecting into their silent catch.
