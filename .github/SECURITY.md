@@ -7,7 +7,7 @@
 | Latest release | Yes       |
 | Older releases | No        |
 
-AniTracker is a personal project with automated release-please tagging.
+AniTracker is a personal project with dispatch-triggered release tagging.
 Security fixes land in the next release; older releases do not receive
 backports.
 
