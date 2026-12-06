@@ -123,7 +123,7 @@ function ipcHandler(cmd: string, payload: IpcPayload | undefined): unknown {
       // the browser init script, where module scope does not exist.
       return (
         w.__E2E_DB_LOCATION ?? {
-          path: "/home/user/.config/com.bryan.anitracker",
+          path: "/home/user/.config/com.anitracker.app",
           is_default: true,
           fell_back: false,
         }

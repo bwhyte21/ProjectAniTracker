@@ -159,6 +159,31 @@ pub async fn init_db(config_dir: &Path) -> DbState {
     }
 }
 
+/// ADR-0014: rows saved before the identifier rename store absolute cover
+/// paths under the old app-data directory; point them at the moved files.
+/// Idempotent -- rewritten rows no longer match the old prefix.
+pub async fn migrate_legacy_cover_paths(
+    pool: &SqlitePool,
+    old_covers: &Path,
+    new_covers: &Path,
+) -> Result<u64, String> {
+    let sep = std::path::MAIN_SEPARATOR;
+    let old_prefix = format!("{}{sep}", old_covers.to_string_lossy());
+    let new_prefix = format!("{}{sep}", new_covers.to_string_lossy());
+    let result = sqlx::query(
+        "UPDATE tracked_anime
+         SET cover_image_path = replace(cover_image_path, ?1, ?2)
+         WHERE cover_image_path LIKE ?3",
+    )
+    .bind(&old_prefix)
+    .bind(&new_prefix)
+    .bind(format!("{old_prefix}%"))
+    .execute(pool)
+    .await
+    .map_err(|e| logged_error("failed to rewrite legacy cover paths", e))?;
+    Ok(result.rows_affected())
+}
+
 /// Proves the target directory is writable before anything is rotated
 /// or copied (ADR-0012).
 fn probe_write(dir: &Path) -> Result<(), String> {
@@ -414,6 +439,45 @@ mod tests {
             .get("count");
         pool.close().await;
         count
+    }
+
+    #[tokio::test]
+    async fn legacy_cover_paths_are_repointed_once() {
+        let config_dir = temp_dir("cover-paths");
+        let state = state_with_row(&config_dir).await;
+        let old_covers = config_dir.join("old").join("covers");
+        let new_covers = config_dir.join("new").join("covers");
+        let old_path = format!("{}/1.jpg", old_covers.to_string_lossy());
+        sqlx::query("UPDATE tracked_anime SET cover_image_path = ? WHERE anilist_id = 1")
+            .bind(&old_path)
+            .execute(state.pool())
+            .await
+            .unwrap();
+
+        // The rewrite matches the old prefix and is idempotent.
+        assert_eq!(
+            migrate_legacy_cover_paths(state.pool(), &old_covers, &new_covers)
+                .await
+                .unwrap(),
+            1
+        );
+        assert_eq!(
+            migrate_legacy_cover_paths(state.pool(), &old_covers, &new_covers)
+                .await
+                .unwrap(),
+            0
+        );
+
+        let path: String =
+            sqlx::query("SELECT cover_image_path FROM tracked_anime WHERE anilist_id = 1")
+                .fetch_one(state.pool())
+                .await
+                .unwrap()
+                .get("cover_image_path");
+        assert_eq!(path, format!("{}/1.jpg", new_covers.to_string_lossy()));
+
+        state.pool().close().await;
+        let _ = std::fs::remove_dir_all(&config_dir);
     }
 
     #[tokio::test]

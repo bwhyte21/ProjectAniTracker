@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "AniTracker",
   "version": "0.3.0",
-  "identifier": "com.bryan.anitracker",
+  "identifier": "com.anitracker.app",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://127.0.0.1:1420",
