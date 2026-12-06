@@ -1,13 +1,6 @@
 import { AnimeCard } from "@/components/anime/AnimeCard";
+import { sharedGenreCount } from "@/lib/anilist/media";
 import type { AniListMedia, RecommendationMedia, RecommendationNode } from "@/lib/anilist/types";
-
-export function sharedGenreCount(genres: string[] | null, other: string[] | null): number {
-  if (!genres || !other) {
-    return 0;
-  }
-  const own = new Set(genres);
-  return other.filter((genre) => own.has(genre)).length;
-}
 
 function recommendationToMedia(node: RecommendationMedia): AniListMedia {
   return {

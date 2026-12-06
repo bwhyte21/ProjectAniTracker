@@ -8,7 +8,7 @@ import {
   type ColumnDef,
 } from "@tanstack/react-table";
 import { cn } from "cn";
-import { animeCardTitle } from "@/components/anime/AnimeCard";
+import { animeCardTitle } from "@/lib/anilist/media";
 import { OfflineState } from "@/components/anime/OfflineState";
 import { RouteError } from "@/components/RouteError";
 import {

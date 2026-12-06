@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseAnimeId, synopsisText } from "../../src/routes/anime.$id";
-import { sharedGenreCount } from "../../src/components/anime/AnimeRecommendations";
-import { trailerEmbedUrl } from "../../src/components/anime/AnimeTrailerCard";
+import { sharedGenreCount, trailerEmbedUrl } from "../../src/lib/anilist/media";
 
 describe("parseAnimeId", () => {
   it("parses positive integer strings", () => {

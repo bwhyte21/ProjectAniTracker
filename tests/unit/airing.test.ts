@@ -6,6 +6,7 @@ import {
   groupScheduleByDay,
   scheduleDayLabel,
   scheduleEpisodeLabel,
+  upcomingEpisodes,
 } from "../../src/lib/anilist/airing";
 import type { NextAiringEpisode } from "../../src/lib/anilist/types";
 
@@ -127,5 +128,30 @@ describe("groupScheduleByDay", () => {
 
   it("returns an empty list for no entries", () => {
     expect(groupScheduleByDay([], (entry) => entry, NOW)).toEqual([]);
+  });
+});
+
+describe("upcomingEpisodes", () => {
+  const nodes = [
+    { episode: 1, airingAt: 1000 },
+    { episode: 2, airingAt: 1000 },
+    { episode: 3, airingAt: 2000 },
+  ];
+
+  it("drops the node matching the next airing episode's number", () => {
+    const next = { episode: 1, airingAt: 9000 };
+    expect(upcomingEpisodes(nodes, next)).toEqual([
+      { episode: 2, airingAt: 1000 },
+      { episode: 3, airingAt: 2000 },
+    ]);
+  });
+
+  it("drops nodes airing at the same time as the next episode (double premiere)", () => {
+    const next = { episode: 1, airingAt: 1000 };
+    expect(upcomingEpisodes(nodes, next)).toEqual([{ episode: 3, airingAt: 2000 }]);
+  });
+
+  it("keeps all nodes when there is no next airing episode", () => {
+    expect(upcomingEpisodes(nodes, null)).toEqual(nodes);
   });
 });

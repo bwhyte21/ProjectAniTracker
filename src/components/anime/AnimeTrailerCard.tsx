@@ -1,19 +1,11 @@
 import { useState } from "react";
 import { Play } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { trailerEmbedUrl } from "@/lib/anilist/media";
 import type { MediaTrailer } from "@/lib/anilist/types";
 
 interface AnimeTrailerCardProps {
   trailer: MediaTrailer;
-}
-
-// Non-YouTube trailers are rare and out of scope; a null result means the
-// detail page renders no trailer section.
-export function trailerEmbedUrl(trailer: MediaTrailer): string | null {
-  if (trailer.site !== "youtube" || !trailer.id) {
-    return null;
-  }
-  return `https://www.youtube-nocookie.com/embed/${trailer.id}`;
 }
 
 // The poster loads from i.ytimg.com, but nothing loads from YouTube itself

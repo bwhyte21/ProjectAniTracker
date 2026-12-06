@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { airingDateTime } from "@/lib/anilist/airing";
+import { airingDateTime, upcomingEpisodes } from "@/lib/anilist/airing";
 import type { AiringScheduleNode, NextAiringEpisode } from "@/lib/anilist/types";
 
 const MAX_SCHEDULE_EPISODES = 12;
@@ -9,17 +9,12 @@ interface AnimeScheduleCardProps {
   nextAiringEpisode: NextAiringEpisode | null;
 }
 
-// Upcoming episode/date list from Media.airingSchedule(notYetAired: true).
-// The node matching nextAiringEpisode is dropped -- the Next Episode card
-// directly above already shows it -- so the list starts at the episode
-// after next. Shows with no future schedule render no card at all.
+// Shows with no future schedule render no card at all.
 export function AnimeScheduleCard({ nodes, nextAiringEpisode }: AnimeScheduleCardProps) {
   if (!nodes) {
     return null;
   }
-  const upcoming = nodes.filter(
-    (node) => !(nextAiringEpisode && node.episode === nextAiringEpisode.episode),
-  );
+  const upcoming = upcomingEpisodes(nodes, nextAiringEpisode);
   if (upcoming.length === 0) {
     return null;
   }

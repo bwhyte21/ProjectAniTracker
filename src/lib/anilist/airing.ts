@@ -1,4 +1,4 @@
-import type { NextAiringEpisode } from "./types";
+import type { AiringScheduleNode, NextAiringEpisode } from "./types";
 
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
@@ -107,6 +107,24 @@ export function scheduleDayLabel(airingAt: number, now: Date): string {
 export function scheduleEpisodeLabel(nextAiringEpisode: NextAiringEpisode): string {
   const airing = new Date(nextAiringEpisode.airingAt * 1000);
   return `Ep ${nextAiringEpisode.episode} at ${hhmm(airing)}`;
+}
+
+// Upcoming episode/date list from Media.airingSchedule(notYetAired: true).
+// The node matching nextAiringEpisode is dropped -- the Next Episode card
+// already shows it -- so the list starts at the episode after next. A node
+// airing at the same timestamp is dropped too: a double premiere airs two
+// episodes at once, and that date is already on the Next Episode card.
+export function upcomingEpisodes(
+  nodes: AiringScheduleNode[],
+  nextAiringEpisode: NextAiringEpisode | null,
+): AiringScheduleNode[] {
+  return nodes.filter(
+    (node) =>
+      !(
+        nextAiringEpisode &&
+        (node.episode === nextAiringEpisode.episode || node.airingAt === nextAiringEpisode.airingAt)
+      ),
+  );
 }
 
 export interface ScheduleDayGroup<T> {

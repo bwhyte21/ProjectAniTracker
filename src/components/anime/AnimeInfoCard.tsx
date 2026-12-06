@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export interface AnimeInfoCardProps {
@@ -49,9 +50,14 @@ export function AnimeInfoCard({
             <span className="text-xs font-medium text-muted-foreground uppercase">Genres</span>
             <div className="flex flex-wrap gap-1.5">
               {genres.map((genre) => (
-                <span key={genre} className="rounded-md bg-muted px-2 py-0.5 text-xs">
+                <Link
+                  key={genre}
+                  to="/search"
+                  search={{ q: undefined, genre, season: undefined, year: undefined }}
+                  className="rounded-md bg-muted px-2 py-0.5 text-xs hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
                   {genre}
-                </span>
+                </Link>
               ))}
             </div>
           </div>
