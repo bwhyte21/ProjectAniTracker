@@ -70,18 +70,26 @@ function humanizeEnum(value: string): string {
     .join(" ");
 }
 
+const SYNOPSIS_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  "#039": "'",
+  "#39": "'",
+};
+
 export function synopsisText(description: string): string {
   return description
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/p>/gi, "\n\n")
     .replace(/<[^>]+>/g, "")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;/g, "'")
-    .replace(/&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&nbsp;/g, " ")
+    .replace(/&(amp|lt|gt|quot|apos|nbsp|#0?39);/gi, (match, entity: string) => {
+      const decoded = SYNOPSIS_ENTITIES[entity.toLowerCase()];
+      return decoded ?? match;
+    })
     .trim();
 }
 

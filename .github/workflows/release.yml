@@ -5,6 +5,9 @@ on:
     tags:
       - "v*"
 
+permissions:
+  contents: read
+
 jobs:
   test:
     # A tag cannot ship untested artifacts: the build matrix waits on the
