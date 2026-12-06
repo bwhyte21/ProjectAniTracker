@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { airingBadgeLabel, airingCountdown, airingDateTime } from "../../src/lib/anilist/airing";
+import {
+  airingBadgeLabel,
+  airingCountdown,
+  airingDateTime,
+  groupScheduleByDay,
+  scheduleDayLabel,
+  scheduleEpisodeLabel,
+} from "../../src/lib/anilist/airing";
 import type { NextAiringEpisode } from "../../src/lib/anilist/types";
 
 function at(date: Date): number {
@@ -78,5 +85,47 @@ describe("airingDateTime", () => {
   it("uses weekday, date, and month further out", () => {
     const airing = at(new Date(2026, 0, 16, 23, 30));
     expect(airingDateTime(next(1, airing), NOW)).toBe("Fri 16 Jan, 23:30");
+  });
+});
+
+describe("scheduleDayLabel", () => {
+  it("labels a same-day airing as Today", () => {
+    const airing = at(new Date(2026, 0, 12, 23, 30));
+    expect(scheduleDayLabel(airing, NOW)).toBe("Today");
+  });
+
+  it("labels a next-day airing as Tomorrow", () => {
+    const airing = at(new Date(2026, 0, 13, 23, 30));
+    expect(scheduleDayLabel(airing, NOW)).toBe("Tomorrow");
+  });
+
+  it("uses weekday, date, and month further out", () => {
+    const airing = at(new Date(2026, 0, 16, 23, 30));
+    expect(scheduleDayLabel(airing, NOW)).toBe("Fri 16 Jan");
+  });
+});
+
+describe("scheduleEpisodeLabel", () => {
+  it("shows the episode number with the local time", () => {
+    const airing = at(new Date(2026, 0, 12, 23, 30));
+    expect(scheduleEpisodeLabel(next(24, airing))).toBe("Ep 24 at 23:30");
+  });
+});
+
+describe("groupScheduleByDay", () => {
+  it("sorts entries by airing time and groups same-day entries", () => {
+    const entries = [
+      { id: 1, airingAt: at(new Date(2026, 0, 13, 21, 0)) },
+      { id: 2, airingAt: at(new Date(2026, 0, 12, 23, 30)) },
+      { id: 3, airingAt: at(new Date(2026, 0, 13, 22, 0)) },
+    ];
+    const groups = groupScheduleByDay(entries, (entry) => entry.airingAt, NOW);
+    expect(groups.map((group) => group.label)).toEqual(["Today", "Tomorrow"]);
+    expect(groups[0].entries.map((entry) => entry.id)).toEqual([2]);
+    expect(groups[1].entries.map((entry) => entry.id)).toEqual([1, 3]);
+  });
+
+  it("returns an empty list for no entries", () => {
+    expect(groupScheduleByDay([], (entry) => entry, NOW)).toEqual([]);
   });
 });

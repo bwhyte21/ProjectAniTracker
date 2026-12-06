@@ -89,3 +89,49 @@ export function airingCountdown(nextAiringEpisode: NextAiringEpisode, now: Date)
   const hours = Math.round((until - days * DAY) / HOUR);
   return hours > 0 ? `in ${days}d ${hours}h` : `in ${days}d`;
 }
+
+// Home schedule panel day header: "Today", "Tomorrow", then "Fri 16 Jan".
+export function scheduleDayLabel(airingAt: number, now: Date): string {
+  const airing = new Date(airingAt * 1000);
+  const days = dayDistance(airing, now);
+  if (days === 0) {
+    return "Today";
+  }
+  if (days === 1) {
+    return "Tomorrow";
+  }
+  return `${WEEKDAY_LABELS[airing.getDay()]} ${airing.getDate()} ${MONTH_LABELS[airing.getMonth()]}`;
+}
+
+// Home schedule panel row: "Ep 24 at 23:30".
+export function scheduleEpisodeLabel(nextAiringEpisode: NextAiringEpisode): string {
+  const airing = new Date(nextAiringEpisode.airingAt * 1000);
+  return `Ep ${nextAiringEpisode.episode} at ${hhmm(airing)}`;
+}
+
+export interface ScheduleDayGroup<T> {
+  label: string;
+  entries: T[];
+}
+
+// Sorts entries by airing time and groups them under scheduleDayLabel
+// headers; same-day entries are contiguous after sorting, so label
+// equality is enough to detect group boundaries.
+export function groupScheduleByDay<T>(
+  entries: Iterable<T>,
+  airingAtOf: (entry: T) => number,
+  now: Date,
+): ScheduleDayGroup<T>[] {
+  const sorted = [...entries].sort((a, b) => airingAtOf(a) - airingAtOf(b));
+  const groups: ScheduleDayGroup<T>[] = [];
+  for (const entry of sorted) {
+    const label = scheduleDayLabel(airingAtOf(entry), now);
+    const last = groups[groups.length - 1];
+    if (last && last.label === label) {
+      last.entries.push(entry);
+    } else {
+      groups.push({ label, entries: [entry] });
+    }
+  }
+  return groups;
+}

@@ -69,6 +69,11 @@ export interface NextAiringEpisode {
   airingAt: number;
 }
 
+export interface AiringScheduleNode {
+  airingAt: number;
+  episode: number;
+}
+
 export interface FuzzyDate {
   year: number | null;
   month: number | null;
@@ -151,6 +156,9 @@ export interface AnimeDetailMedia {
   description: string | null;
   relations: { edges: RelatedMediaEdge[] | null } | null;
   nextAiringEpisode: NextAiringEpisode | null;
+  // Only the detail query requests it; the offline TrackedAnimeDetail never
+  // has it.
+  airingSchedule?: { nodes: AiringScheduleNode[] | null } | null;
   trailer: MediaTrailer | null;
   characters: { edges: CharacterEdge[] | null } | null;
   recommendations: { nodes: RecommendationNode[] | null } | null;
