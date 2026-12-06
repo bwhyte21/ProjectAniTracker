@@ -24,10 +24,23 @@ jobs:
   bump:
     runs-on: ubuntu-latest
     steps:
+      - name: Check RELEASE_PAT secret
+        env:
+          PAT: ${{ secrets.RELEASE_PAT }}
+        run: |
+          if [ -z "$PAT" ]; then
+            echo "error: RELEASE_PAT secret is not set" >&2
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
         with:
+          # A user PAT, not GITHUB_TOKEN: pushes made with GITHUB_TOKEN
+          # do not trigger the release.yml build, and the owner's PAT
+          # bypasses the PR ruleset on main.
           ref: main
           fetch-depth: 0
+          token: ${{ secrets.RELEASE_PAT }}
 
       - name: Compute next version
         id: next
