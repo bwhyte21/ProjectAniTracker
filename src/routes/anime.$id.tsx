@@ -4,6 +4,7 @@ import { ArrowLeft, Minus, Plus } from "lucide-react";
 import { AnimeCard } from "@/components/anime/AnimeCard";
 import { AnimeCast } from "@/components/anime/AnimeCast";
 import { AnimeInfoCard } from "@/components/anime/AnimeInfoCard";
+import { AnimeNextEpisodeCard } from "@/components/anime/AnimeNextEpisodeCard";
 import { AnimeRecommendations } from "@/components/anime/AnimeRecommendations";
 import { CoverImage } from "@/components/anime/CoverImage";
 import { OfflineNotice, OfflineState } from "@/components/anime/OfflineState";
@@ -189,6 +190,14 @@ function AnimeDetail({ animeId }: { animeId: number }) {
               <TabsTrigger value="recommendations">Recommendations</TabsTrigger>
             </TabsList>
             <TabsContent value="info" className="mt-4 flex flex-col gap-6">
+              {detail.nextAiringEpisode && (
+                <AnimeNextEpisodeCard
+                  nextAiringEpisode={detail.nextAiringEpisode}
+                  hasDub={(detail.characters?.edges ?? []).some(
+                    (edge) => (edge.dubVAs ?? []).length > 0,
+                  )}
+                />
+              )}
               {detail.description && (
                 <Card>
                   <CardContent className="flex flex-col gap-2">

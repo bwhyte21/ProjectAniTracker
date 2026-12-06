@@ -3,6 +3,8 @@ import { OfflineNotice } from "@/components/anime/OfflineState";
 import { LibraryCard } from "@/components/library/LibraryCard";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useOnline } from "@/hooks/useOnline";
+import { useLibraryAiring } from "@/lib/anilist/hooks";
+import type { NextAiringEpisode } from "@/lib/anilist/types";
 import { useLibrary } from "@/lib/library/hooks";
 import { isWatchStatus, type WatchStatus } from "@/lib/library/types";
 
@@ -28,6 +30,17 @@ function LibraryPage() {
   const navigate = Route.useNavigate();
   const { data, error, isPending, isError } = useLibrary(status);
   const online = useOnline();
+
+  // One batched request over the tracked ids; offline it errors and the
+  // badges disappear while the grid keeps rendering from SQLite.
+  const ids = (data ?? []).map((anime) => anime.anilist_id).sort((a, b) => a - b);
+  const { data: airing } = useLibraryAiring(ids);
+  const airingById = new Map<number, NextAiringEpisode>();
+  for (const entry of airing ?? []) {
+    if (entry.nextAiringEpisode) {
+      airingById.set(entry.id, entry.nextAiringEpisode);
+    }
+  }
 
   function handleTabChange(value: string) {
     navigate({
@@ -64,7 +77,11 @@ function LibraryPage() {
       {data && data.length > 0 && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {data.map((anime) => (
-            <LibraryCard key={anime.anilist_id} anime={anime} />
+            <LibraryCard
+              key={anime.anilist_id}
+              anime={anime}
+              nextAiring={airingById.get(anime.anilist_id)}
+            />
           ))}
         </div>
       )}

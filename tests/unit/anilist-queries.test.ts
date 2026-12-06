@@ -19,6 +19,7 @@ function edge(
       coverImage: { large: `cover-${id}` },
       format: "TV",
       episodes: 12,
+      nextAiringEpisode: null,
       ...overrides,
     },
   };
@@ -41,6 +42,7 @@ function detail(edges: RelatedMediaEdge[]): AnimeDetailMedia {
     studios: { nodes: [{ name: "Madhouse" }] },
     description: "A show.",
     relations: { edges },
+    nextAiringEpisode: null,
     characters: { edges: [] },
     recommendations: { nodes: [] },
   };
@@ -88,7 +90,15 @@ describe("relatedAnime", () => {
   });
 
   it("passes node fields through and nulls season fields", () => {
-    const result = relatedAnime(detail([edge(2, "SEQUEL", { episodes: 24, format: "MOVIE" })]));
+    const result = relatedAnime(
+      detail([
+        edge(2, "SEQUEL", {
+          episodes: 24,
+          format: "MOVIE",
+          nextAiringEpisode: { episode: 9, airingAt: 1768000000 },
+        }),
+      ]),
+    );
     expect(result).toEqual([
       {
         id: 2,
@@ -99,6 +109,7 @@ describe("relatedAnime", () => {
         seasonYear: null,
         averageScore: null,
         format: "MOVIE",
+        nextAiringEpisode: { episode: 9, airingAt: 1768000000 },
       },
     ]);
   });
