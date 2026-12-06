@@ -6,6 +6,7 @@ import { AnimeCast } from "@/components/anime/AnimeCast";
 import { AnimeInfoCard } from "@/components/anime/AnimeInfoCard";
 import { AnimeNextEpisodeCard } from "@/components/anime/AnimeNextEpisodeCard";
 import { AnimeRecommendations } from "@/components/anime/AnimeRecommendations";
+import { AnimeTrailerCard } from "@/components/anime/AnimeTrailerCard";
 import { CoverImage } from "@/components/anime/CoverImage";
 import { OfflineNotice, OfflineState } from "@/components/anime/OfflineState";
 import { RouteError } from "@/components/RouteError";
@@ -208,6 +209,7 @@ function AnimeDetail({ animeId }: { animeId: number }) {
                   </CardContent>
                 </Card>
               )}
+              {detail.trailer && <AnimeTrailerCard trailer={detail.trailer} />}
               {related.length > 0 && (
                 <section className="flex flex-col gap-3">
                   <h2 className="text-xl font-bold">Related Entries</h2>

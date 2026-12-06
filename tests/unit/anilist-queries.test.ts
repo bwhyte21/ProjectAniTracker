@@ -43,6 +43,7 @@ function detail(edges: RelatedMediaEdge[]): AnimeDetailMedia {
     description: "A show.",
     relations: { edges },
     nextAiringEpisode: null,
+    trailer: null,
     characters: { edges: [] },
     recommendations: { nodes: [] },
   };

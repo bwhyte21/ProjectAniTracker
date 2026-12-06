@@ -128,6 +128,12 @@ export interface RecommendationNode {
   mediaRecommendation: RecommendationMedia | null;
 }
 
+export interface MediaTrailer {
+  id: string | null;
+  site: string | null;
+  thumbnail: string | null;
+}
+
 export interface AnimeDetailMedia {
   id: number;
   title: AnimeDetailTitle;
@@ -145,6 +151,7 @@ export interface AnimeDetailMedia {
   description: string | null;
   relations: { edges: RelatedMediaEdge[] | null } | null;
   nextAiringEpisode: NextAiringEpisode | null;
+  trailer: MediaTrailer | null;
   characters: { edges: CharacterEdge[] | null } | null;
   recommendations: { nodes: RecommendationNode[] | null } | null;
 }
