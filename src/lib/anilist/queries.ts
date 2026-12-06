@@ -130,6 +130,11 @@ const ANIME_DETAIL_DOCUMENT = `
           episode
           airingAt
         }
+        trailer {
+          id
+          site
+          thumbnail
+        }
         description
         relations {
           edges {

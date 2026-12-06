@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseAnimeId, synopsisText } from "../../src/routes/anime.$id";
 import { sharedGenreCount } from "../../src/components/anime/AnimeRecommendations";
+import { trailerEmbedUrl } from "../../src/components/anime/AnimeTrailerCard";
 
 describe("parseAnimeId", () => {
   it("parses positive integer strings", () => {
@@ -69,5 +70,21 @@ describe("sharedGenreCount", () => {
     expect(sharedGenreCount(null, ["Action"])).toBe(0);
     expect(sharedGenreCount(["Action"], null)).toBe(0);
     expect(sharedGenreCount(null, null)).toBe(0);
+  });
+});
+
+describe("trailerEmbedUrl", () => {
+  it("builds a no-cookie embed URL for a YouTube trailer", () => {
+    expect(trailerEmbedUrl({ id: "dQw4w9WgXcQ", site: "youtube", thumbnail: null })).toBe(
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    );
+  });
+
+  it("returns null for a null trailer id", () => {
+    expect(trailerEmbedUrl({ id: null, site: "youtube", thumbnail: null })).toBeNull();
+  });
+
+  it("returns null for non-YouTube trailer sites", () => {
+    expect(trailerEmbedUrl({ id: "abc123", site: "dailymotion", thumbnail: null })).toBeNull();
   });
 });

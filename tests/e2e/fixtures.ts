@@ -122,6 +122,7 @@ export const frierenDetail: AnimeDetailMedia = {
     ],
   },
   nextAiringEpisode: null,
+  trailer: null,
   characters: {
     edges: [
       {

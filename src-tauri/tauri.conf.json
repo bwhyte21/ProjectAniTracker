@@ -27,7 +27,7 @@
       "tooltip": "AniTracker"
     },
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' asset: https://asset.localhost http://asset.localhost https://*.anilist.co; connect-src 'self' ipc: http://ipc.localhost https://graphql.anilist.co; font-src 'self'",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' asset: https://asset.localhost http://asset.localhost https://*.anilist.co https://i.ytimg.com; connect-src 'self' ipc: http://ipc.localhost https://graphql.anilist.co; font-src 'self'; frame-src https://www.youtube-nocookie.com",
       "assetProtocol": {
         "enable": true,
         "scope": ["$APPDATA/covers/**"]
