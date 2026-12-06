@@ -95,6 +95,8 @@ fn migrator() -> sqlx::migrate::Migrator {
         ignore_missing: false,
         locking: true,
         no_tx: false,
+        table_name: "_sqlx_migrations".into(),
+        create_schemas: Cow::Borrowed(&[]),
     }
 }
 
