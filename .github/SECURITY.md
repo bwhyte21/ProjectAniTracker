@@ -33,8 +33,6 @@ wait for a fix release before publishing details elsewhere.
 - AniList API outages or upstream AniList behavior.
 - Vulnerabilities in Tauri, gtk, or other upstream dependencies themselves
   -- report those to the upstream project.
-- The already-accepted findings listed in
-  [SECURITY-AUDIT.md](../docs/SECURITY-AUDIT.md).
 - Social engineering, phishing, or physical attacks.
 - Missing hardening suggestions that are not demonstrable vulnerabilities.
 
