@@ -6,6 +6,7 @@ import { AnimeCast } from "@/components/anime/AnimeCast";
 import { AnimeInfoCard } from "@/components/anime/AnimeInfoCard";
 import { AnimeNextEpisodeCard } from "@/components/anime/AnimeNextEpisodeCard";
 import { AnimeRecommendations } from "@/components/anime/AnimeRecommendations";
+import { AnimeScheduleCard } from "@/components/anime/AnimeScheduleCard";
 import { AnimeTrailerCard } from "@/components/anime/AnimeTrailerCard";
 import { CoverImage } from "@/components/anime/CoverImage";
 import { OfflineNotice, OfflineState } from "@/components/anime/OfflineState";
@@ -199,6 +200,10 @@ function AnimeDetail({ animeId }: { animeId: number }) {
                   )}
                 />
               )}
+              <AnimeScheduleCard
+                nodes={detail.airingSchedule?.nodes ?? null}
+                nextAiringEpisode={detail.nextAiringEpisode}
+              />
               {detail.description && (
                 <Card>
                   <CardContent className="flex flex-col gap-2">

@@ -130,6 +130,12 @@ const ANIME_DETAIL_DOCUMENT = `
           episode
           airingAt
         }
+        airingSchedule(notYetAired: true) {
+          nodes {
+            airingAt
+            episode
+          }
+        }
         trailer {
           id
           site
