@@ -1,0 +1,104 @@
+name: Version bump
+
+# Dispatch-driven release pipeline: picking a bump type bumps the version
+# files, prepends the changelog, commits to main, and pushes the tag. The
+# tag push triggers release.yml, which runs the test gate and builds the
+# draft release with installers.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump type"
+        required: true
+        type: choice
+        default: minor
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Compute next version
+        id: next
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          current=$(jq -r .version package.json)
+          IFS=. read -r major minor patch <<< "$current"
+          case "$BUMP" in
+            major) major=$((major + 1)); minor=0; patch=0 ;;
+            minor) minor=$((minor + 1)); patch=0 ;;
+            patch) patch=$((patch + 1)) ;;
+          esac
+          version="$major.$minor.$patch"
+          tag="v$version"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "error: tag $tag already exists" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Bump version files
+        env:
+          VERSION: ${{ steps.next.outputs.version }}
+        run: |
+          jq --arg v "$VERSION" '.version = $v' package.json > package.json.new
+          mv package.json.new package.json
+          jq --arg v "$VERSION" '.version = $v' src-tauri/tauri.conf.json > tauri.conf.json.new
+          mv tauri.conf.json.new src-tauri/tauri.conf.json
+          sed -i "s/^version = \"[^\"]*\"/version = \"$VERSION\"/" src-tauri/Cargo.toml
+          awk -v v="$VERSION" '
+            /^name = "anitracker"$/ { print; in_anitracker = 1; next }
+            in_anitracker && /^version = / { print "version = \"" v "\""; in_anitracker = 0; next }
+            { print }
+          ' src-tauri/Cargo.lock > Cargo.lock.new
+          mv Cargo.lock.new src-tauri/Cargo.lock
+
+      - name: Update changelog
+        env:
+          VERSION: ${{ steps.next.outputs.version }}
+        run: |
+          last_tag=$(git tag --list "v*" --sort=-version:refname | grep -E "^v[0-9]+\.[0-9]+\.[0-9]+$" | head -1)
+          if [ -n "$last_tag" ]; then
+            range="$last_tag..HEAD"
+          else
+            range="HEAD"
+          fi
+          if [ -f CHANGELOG.md ]; then
+            tail -n +2 CHANGELOG.md > changelog-body.md
+          else
+            printf "" > changelog-body.md
+          fi
+          {
+            echo "# Changelog"
+            echo
+            echo "## $VERSION ($(date -u +%Y-%m-%d))"
+            echo
+            git log "$range" --oneline --no-merges --format="- %s"
+            echo
+            cat changelog-body.md
+          } > CHANGELOG.md
+          rm changelog-body.md
+
+      - name: Commit, tag, and push
+        env:
+          TAG: ${{ steps.next.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock CHANGELOG.md
+          git commit -m "chore: release $TAG"
+          git tag "$TAG"
+          git push origin main "$TAG"
