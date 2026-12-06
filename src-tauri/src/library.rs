@@ -23,7 +23,8 @@ pub fn migrations() -> Vec<sqlx::migrate::Migration> {
             1,
             "create tracked_anime table".into(),
             sqlx::migrate::MigrationType::Simple,
-            "CREATE TABLE tracked_anime (
+            sqlx::SqlStr::from_static(
+                "CREATE TABLE tracked_anime (
             anilist_id INTEGER PRIMARY KEY,
             title TEXT NOT NULL,
             cover_image_path TEXT NOT NULL,
@@ -34,8 +35,8 @@ pub fn migrations() -> Vec<sqlx::migrate::Migration> {
             status TEXT NOT NULL,
             episodes_seen INTEGER NOT NULL DEFAULT 0,
             saved_at TEXT NOT NULL DEFAULT (datetime('now'))
-        )"
-            .into(),
+        )",
+            ),
             false,
         ),
         sqlx::migrate::Migration::new(
@@ -46,9 +47,10 @@ pub fn migrations() -> Vec<sqlx::migrate::Migration> {
             // the column ships nullable and the backfill fills it: after the
             // migration every row is non-null, in the pre-upgrade saved_at
             // order (ADR-0011).
-            "ALTER TABLE tracked_anime ADD COLUMN updated_at TEXT;
-            UPDATE tracked_anime SET updated_at = saved_at WHERE updated_at IS NULL;"
-                .into(),
+            sqlx::SqlStr::from_static(
+                "ALTER TABLE tracked_anime ADD COLUMN updated_at TEXT;
+            UPDATE tracked_anime SET updated_at = saved_at WHERE updated_at IS NULL;",
+            ),
             false,
         ),
     ]
@@ -378,7 +380,7 @@ mod tests {
         let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
 
         for migration in migrations() {
-            sqlx::raw_sql(&migration.sql).execute(&pool).await.unwrap();
+            sqlx::raw_sql(migration.sql).execute(&pool).await.unwrap();
         }
 
         let columns: Vec<String> = sqlx::query("PRAGMA table_info(tracked_anime)")
@@ -436,7 +438,7 @@ mod tests {
         let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
 
         let migrations = migrations();
-        sqlx::raw_sql(&migrations[0].sql)
+        sqlx::raw_sql(migrations[0].sql.clone())
             .execute(&pool)
             .await
             .unwrap();
@@ -448,7 +450,7 @@ mod tests {
         .execute(&pool)
         .await
         .unwrap();
-        sqlx::raw_sql(&migrations[1].sql)
+        sqlx::raw_sql(migrations[1].sql.clone())
             .execute(&pool)
             .await
             .unwrap();
@@ -487,7 +489,7 @@ mod tests {
         let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
 
         for migration in migrations() {
-            sqlx::raw_sql(&migration.sql).execute(&pool).await.unwrap();
+            sqlx::raw_sql(migration.sql).execute(&pool).await.unwrap();
         }
 
         sqlx::query(
