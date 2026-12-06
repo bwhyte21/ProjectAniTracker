@@ -15,7 +15,7 @@ test("settings dropdown renders the current database path", async ({ page }) => 
   await openSettingsMenu(page);
 
   await expect(page.getByTestId("db-location-path")).toHaveText(
-    "/home/user/.config/com.bryan.anitracker",
+    "/home/user/.config/com.anitracker.app",
   );
   // Reset is offered only while a custom path is active.
   await expect(page.getByRole("menuitem", { name: "Reset to default" })).toHaveCount(0);

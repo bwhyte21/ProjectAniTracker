@@ -110,9 +110,14 @@ Notes:
   supported by the current release artifacts.
 - The AppImage needs execute permission: `chmod +x AniTracker_*.AppImage`.
 - App data (SQLite database and cover images) lives under
-  `~/.config/com.bryan.anitracker/` (Linux), the equivalent app-data
+  `~/.config/com.anitracker.app/` (Linux), the equivalent app-data
   directories on Windows/macOS. The database location can be moved elsewhere
   from the app's settings menu.
+- Upgrading from a build that used the old `com.bryan.anitracker`
+  identifier: the database, its location pointer, and cover images are
+  migrated to the new directories automatically on first launch. Theme and
+  mature-content preferences reset to their defaults, and the old
+  directories (logs, caches) can be deleted afterwards.
 
 ## Platform Setup
 
@@ -140,9 +145,9 @@ Notes:
 
 - `npm run tauri build` produces `.deb` and AppImage bundles.
 - App data (SQLite database and cover images) lives under
-  `~/.config/com.bryan.anitracker/`.
+  `~/.config/com.anitracker.app/`.
 - Logs are written to
-  `~/.local/share/com.bryan.anitracker/logs/anitracker.log`.
+  `~/.local/share/com.anitracker.app/logs/anitracker.log`.
 
 ### Windows
 
@@ -167,7 +172,7 @@ Notes:
 - Building MSI packages requires the VBSCRIPT optional feature, which is
   enabled by default on most installations.
 - Logs are written to
-  `%APPDATA%\com.bryan.anitracker\logs\anitracker.log`.
+  `%APPDATA%\com.anitracker.app\logs\anitracker.log`.
 
 ### macOS
 
@@ -187,4 +192,4 @@ Notes:
 - macOS 10.15 (Catalina) or later is required.
 - `npm run tauri build` produces a `.app` bundle and a `.dmg` installer.
 - Logs are written to
-  `~/Library/Logs/com.bryan.anitracker/anitracker.log`.
+  `~/Library/Logs/com.anitracker.app/anitracker.log`.
