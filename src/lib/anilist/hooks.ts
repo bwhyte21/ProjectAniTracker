@@ -3,6 +3,7 @@ import { AniListNetworkError } from "./client";
 import {
   animeById,
   genreCollection,
+  libraryAiring,
   searchAnime,
   seasonalPopularAnime,
   topAnime,
@@ -108,6 +109,21 @@ export function useAnimeById(id: number) {
     queryKey: ["anilist", "anime", id],
     queryFn: () => animeById(id),
     retry: retryNetworkErrors,
+    refetchOnReconnect: true,
+  });
+}
+
+// One batched request for the tracked ids' next-episode data (Phase 30).
+// Offline it simply errors and the badges disappear; the library itself
+// renders from SQLite.
+export function useLibraryAiring(ids: number[]) {
+  return useQuery({
+    queryKey: ["anilist", "library-airing", ids],
+    queryFn: () => libraryAiring(ids),
+    enabled: ids.length > 0,
+    retry: retryNetworkErrors,
+    staleTime: BROWSE_STALE_TIME_MS,
+    refetchOnWindowFocus: true,
     refetchOnReconnect: true,
   });
 }

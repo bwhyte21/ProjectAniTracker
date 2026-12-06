@@ -103,6 +103,7 @@ export const frierenDetail: AnimeDetailMedia = {
           coverImage: { large: cover("Frieren S2") },
           format: "TV",
           episodes: null,
+          nextAiringEpisode: null,
         },
       },
       {
@@ -115,10 +116,12 @@ export const frierenDetail: AnimeDetailMedia = {
           coverImage: { large: cover("manga") },
           format: null,
           episodes: null,
+          nextAiringEpisode: null,
         },
       },
     ],
   },
+  nextAiringEpisode: null,
   characters: {
     edges: [
       {

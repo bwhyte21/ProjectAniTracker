@@ -1,0 +1,91 @@
+import type { NextAiringEpisode } from "./types";
+
+const MINUTE = 60;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+const WEEK = 7 * DAY;
+
+const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+const MONTH_LABELS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+function pad(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+function hhmm(date: Date): string {
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function secondsUntil(airingAt: number, now: Date): number {
+  return airingAt - now.getTime() / 1000;
+}
+
+// Calendar-day distance between two moments in the local timezone.
+function dayDistance(airing: Date, now: Date): number {
+  const startOf = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  return Math.round((startOf(airing).getTime() - startOf(now).getTime()) / (DAY * 1000));
+}
+
+// Card badge: "Ep 12 in 2d" when far out, "Ep 12 Fri 23:30" inside a week,
+// compact hour/minute forms closer in.
+export function airingBadgeLabel(nextAiringEpisode: NextAiringEpisode, now: Date): string {
+  const until = secondsUntil(nextAiringEpisode.airingAt, now);
+  const episode = nextAiringEpisode.episode;
+  if (until <= 0) {
+    return `Ep ${episode} now`;
+  }
+  if (until < HOUR) {
+    return `Ep ${episode} in ${Math.max(1, Math.round(until / MINUTE))}m`;
+  }
+  if (until < DAY) {
+    return `Ep ${episode} in ${Math.round(until / HOUR)}h`;
+  }
+  if (until < WEEK) {
+    const airing = new Date(nextAiringEpisode.airingAt * 1000);
+    return `Ep ${episode} ${WEEKDAY_LABELS[airing.getDay()]} ${hhmm(airing)}`;
+  }
+  return `Ep ${episode} in ${Math.floor(until / DAY)}d`;
+}
+
+// Detail page Sub row: "Today 23:30", "Tomorrow 23:30", or "Fri 16 Jan, 23:30".
+export function airingDateTime(nextAiringEpisode: NextAiringEpisode, now: Date): string {
+  const airing = new Date(nextAiringEpisode.airingAt * 1000);
+  const days = dayDistance(airing, now);
+  if (days === 0) {
+    return `Today ${hhmm(airing)}`;
+  }
+  if (days === 1) {
+    return `Tomorrow ${hhmm(airing)}`;
+  }
+  return `${WEEKDAY_LABELS[airing.getDay()]} ${airing.getDate()} ${MONTH_LABELS[airing.getMonth()]}, ${hhmm(airing)}`;
+}
+
+// Detail page Sub row countdown: "in 35m", "in 3h", "in 2d 4h", "in 12d".
+export function airingCountdown(nextAiringEpisode: NextAiringEpisode, now: Date): string {
+  const until = secondsUntil(nextAiringEpisode.airingAt, now);
+  if (until <= 0) {
+    return "now";
+  }
+  if (until < HOUR) {
+    return `in ${Math.max(1, Math.round(until / MINUTE))}m`;
+  }
+  if (until < DAY) {
+    return `in ${Math.round(until / HOUR)}h`;
+  }
+  const days = Math.floor(until / DAY);
+  const hours = Math.round((until - days * DAY) / HOUR);
+  return hours > 0 ? `in ${days}d ${hours}h` : `in ${days}d`;
+}

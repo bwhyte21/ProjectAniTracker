@@ -1,7 +1,13 @@
 import { AniListError, anilistRequest } from "./client";
 import { getMatureContent } from "@/lib/mature-content";
 import { getCurrentSeason } from "./season";
-import type { AniListMedia, AnimeDetailMedia, MediaRelationType, MediaSeason } from "./types";
+import type {
+  AniListMedia,
+  AnimeDetailMedia,
+  MediaRelationType,
+  MediaSeason,
+  NextAiringEpisode,
+} from "./types";
 
 const MAX_SEARCH_LENGTH = 200;
 
@@ -19,6 +25,10 @@ const MEDIA_FIELDS = `
         seasonYear
         averageScore
         format
+        nextAiringEpisode {
+          episode
+          airingAt
+        }
 `;
 
 // ADR-0008: `isAdult: false` excludes adult-flagged media. AniList treats an
@@ -116,6 +126,10 @@ const ANIME_DETAIL_DOCUMENT = `
             name
           }
         }
+        nextAiringEpisode {
+          episode
+          airingAt
+        }
         description
         relations {
           edges {
@@ -133,6 +147,10 @@ const ANIME_DETAIL_DOCUMENT = `
               }
               format
               episodes
+              nextAiringEpisode {
+                episode
+                airingAt
+              }
             }
           }
         }
@@ -416,5 +434,43 @@ export function relatedAnime(detail: AnimeDetailMedia): AniListMedia[] {
       seasonYear: null,
       averageScore: null,
       format: node.format,
+      nextAiringEpisode: node.nextAiringEpisode,
     }));
+}
+
+export interface LibraryAiringEntry {
+  id: number;
+  nextAiringEpisode: NextAiringEpisode | null;
+}
+
+const LIBRARY_AIRING_DOCUMENT = `
+  query LibraryAiring($ids: [Int]) {
+    Page {
+      media(id_in: $ids, type: ANIME) {
+        id
+        nextAiringEpisode {
+          episode
+          airingAt
+        }
+      }
+    }
+  }
+`;
+
+// One batched request for the whole library (Phase 30); the ids come from the
+// local SQLite rows, so no isAdult handling applies.
+export async function libraryAiring(ids: number[]): Promise<LibraryAiringEntry[]> {
+  const data = await anilistRequest<unknown>(LIBRARY_AIRING_DOCUMENT, { ids });
+  if (typeof data !== "object" || data === null) {
+    throw new AniListError("AniList returned an unexpected response shape.");
+  }
+  const page = (data as Record<string, unknown>).Page;
+  if (typeof page !== "object" || page === null) {
+    throw new AniListError("AniList returned an unexpected response shape.");
+  }
+  const media = (page as Record<string, unknown>).media;
+  if (!Array.isArray(media)) {
+    throw new AniListError("AniList returned an unexpected response shape.");
+  }
+  return media as LibraryAiringEntry[];
 }

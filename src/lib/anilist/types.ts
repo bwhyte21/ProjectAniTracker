@@ -58,6 +58,15 @@ export interface AniListMedia {
   format: MediaFormat | null;
   // Only the upcoming query requests it; browse/search cards never have it.
   startDate?: FuzzyDate | null;
+  // Only airing queries request it; the offline TrackedAnimeDetail never has it.
+  nextAiringEpisode?: NextAiringEpisode | null;
+}
+
+// AniList populates this only while a show is releasing (or has a scheduled
+// premiere); it is null otherwise.
+export interface NextAiringEpisode {
+  episode: number;
+  airingAt: number;
 }
 
 export interface FuzzyDate {
@@ -80,6 +89,7 @@ export interface RelatedMedia {
   coverImage: MediaCoverImage | null;
   format: MediaFormat | null;
   episodes: number | null;
+  nextAiringEpisode: NextAiringEpisode | null;
 }
 
 export interface RelatedMediaEdge {
@@ -134,6 +144,7 @@ export interface AnimeDetailMedia {
   studios: { nodes: { name: string }[] } | null;
   description: string | null;
   relations: { edges: RelatedMediaEdge[] | null } | null;
+  nextAiringEpisode: NextAiringEpisode | null;
   characters: { edges: CharacterEdge[] | null } | null;
   recommendations: { nodes: RecommendationNode[] | null } | null;
 }
