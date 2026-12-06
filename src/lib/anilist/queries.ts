@@ -136,6 +136,60 @@ const ANIME_DETAIL_DOCUMENT = `
             }
           }
         }
+        characters(sort: [ROLE, RELEVANCE], perPage: 12) {
+          edges {
+            role
+            node {
+              id
+              name {
+                full
+              }
+              image {
+                large
+              }
+              siteUrl
+            }
+            subVAs: voiceActors(language: JAPANESE) {
+              id
+              name {
+                full
+              }
+              image {
+                large
+              }
+              siteUrl
+            }
+            dubVAs: voiceActors(language: ENGLISH) {
+              id
+              name {
+                full
+              }
+              image {
+                large
+              }
+              siteUrl
+            }
+          }
+        }
+        recommendations(sort: RATING_DESC, perPage: 12) {
+          nodes {
+            rating
+            mediaRecommendation {
+              id
+              title {
+                romaji
+                english
+              }
+              coverImage {
+                large
+              }
+              format
+              episodes
+              averageScore
+              genres
+            }
+          }
+        }
     }
   }
 `;

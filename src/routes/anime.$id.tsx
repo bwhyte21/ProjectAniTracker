@@ -2,7 +2,9 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { ArrowLeft, Minus, Plus } from "lucide-react";
 import { AnimeCard } from "@/components/anime/AnimeCard";
+import { AnimeCast } from "@/components/anime/AnimeCast";
 import { AnimeInfoCard } from "@/components/anime/AnimeInfoCard";
+import { AnimeRecommendations } from "@/components/anime/AnimeRecommendations";
 import { CoverImage } from "@/components/anime/CoverImage";
 import { OfflineNotice, OfflineState } from "@/components/anime/OfflineState";
 import { RouteError } from "@/components/RouteError";
@@ -21,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAnimeById } from "@/lib/anilist/hooks";
 import { relatedAnime } from "@/lib/anilist/queries";
 import { deriveSeason, SEASON_LABELS } from "@/lib/anilist/season";
@@ -138,6 +141,7 @@ function AnimeDetail({ animeId }: { animeId: number }) {
   const seasonText = season && seasonYear ? `${SEASON_LABELS[season]} ${seasonYear}` : null;
   const studios = (detail.studios?.nodes ?? []).map((studio) => studio.name).join(", ");
   const genres = detail.genres ?? [];
+  const libraryIds = new Set((library ?? []).map((anime) => anime.anilist_id));
 
   return (
     <div className="flex flex-col gap-8 p-8">
@@ -170,26 +174,45 @@ function AnimeDetail({ animeId }: { animeId: number }) {
               <p className="text-sm text-muted-foreground">{detail.title.native}</p>
             )}
           </div>
-          {detail.description && (
-            <Card>
-              <CardContent className="flex flex-col gap-2">
-                <h2 className="text-lg font-bold">Synopsis</h2>
-                <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
-                  {synopsisText(detail.description)}
-                </p>
-              </CardContent>
-            </Card>
-          )}
-          {related.length > 0 && (
-            <section className="flex flex-col gap-3">
-              <h2 className="text-xl font-bold">Related Entries</h2>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                {related.map((media) => (
-                  <AnimeCard key={media.id} media={media} />
-                ))}
-              </div>
-            </section>
-          )}
+          <Tabs defaultValue="info">
+            <TabsList>
+              <TabsTrigger value="info">Info</TabsTrigger>
+              <TabsTrigger value="cast">Cast</TabsTrigger>
+              <TabsTrigger value="recommendations">Recommendations</TabsTrigger>
+            </TabsList>
+            <TabsContent value="info" className="mt-4 flex flex-col gap-6">
+              {detail.description && (
+                <Card>
+                  <CardContent className="flex flex-col gap-2">
+                    <h2 className="text-lg font-bold">Synopsis</h2>
+                    <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
+                      {synopsisText(detail.description)}
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+              {related.length > 0 && (
+                <section className="flex flex-col gap-3">
+                  <h2 className="text-xl font-bold">Related Entries</h2>
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                    {related.map((media) => (
+                      <AnimeCard key={media.id} media={media} />
+                    ))}
+                  </div>
+                </section>
+              )}
+            </TabsContent>
+            <TabsContent value="cast" className="mt-4">
+              <AnimeCast edges={detail.characters?.edges ?? null} />
+            </TabsContent>
+            <TabsContent value="recommendations" className="mt-4">
+              <AnimeRecommendations
+                nodes={detail.recommendations?.nodes ?? null}
+                genres={genres}
+                libraryIds={libraryIds}
+              />
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </div>

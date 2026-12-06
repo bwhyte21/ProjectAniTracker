@@ -119,4 +119,81 @@ export const frierenDetail: AnimeDetailMedia = {
       },
     ],
   },
+  characters: {
+    edges: [
+      {
+        role: "MAIN",
+        node: {
+          id: 300001,
+          name: { full: "Fern" },
+          image: { large: cover("Fern") },
+          siteUrl: "https://anilist.co/character/300001",
+        },
+        subVAs: [
+          {
+            id: 300002,
+            name: { full: "Kana Ichinose" },
+            image: { large: cover("Ichinose") },
+            siteUrl: "https://anilist.co/staff/300002",
+          },
+        ],
+        dubVAs: [
+          {
+            id: 300003,
+            name: { full: "Jad Saxton" },
+            image: { large: cover("Saxton") },
+            siteUrl: "https://anilist.co/staff/300003",
+          },
+        ],
+      },
+      {
+        role: "MAIN",
+        // No siteUrl: the name renders as plain text, not a link.
+        node: {
+          id: 300004,
+          name: { full: "Himmel" },
+          image: { large: cover("Himmel") },
+          siteUrl: null,
+        },
+        subVAs: [
+          {
+            id: 300005,
+            name: { full: "Nobuhiko Okamoto" },
+            image: { large: cover("Okamoto") },
+            siteUrl: "https://anilist.co/staff/300005",
+          },
+        ],
+        // No English voice actor: the Dub row renders a muted dash.
+        dubVAs: [],
+      },
+    ],
+  },
+  recommendations: {
+    nodes: [
+      {
+        rating: 30,
+        mediaRecommendation: {
+          id: 164636,
+          title: { romaji: "Spy x Family", english: null },
+          coverImage: { large: cover("Spy x Family") },
+          format: "TV",
+          episodes: 12,
+          averageScore: 85,
+          genres: ["Adventure", "Fantasy", "Comedy"],
+        },
+      },
+      {
+        rating: 12,
+        mediaRecommendation: {
+          id: 164990,
+          title: { romaji: "Made in Abyss", english: null },
+          coverImage: { large: cover("Made in Abyss") },
+          format: "TV",
+          episodes: 13,
+          averageScore: 89,
+          genres: ["Action", "Mystery"],
+        },
+      },
+    ],
+  },
 };

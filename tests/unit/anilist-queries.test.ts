@@ -41,6 +41,8 @@ function detail(edges: RelatedMediaEdge[]): AnimeDetailMedia {
     studios: { nodes: [{ name: "Madhouse" }] },
     description: "A show.",
     relations: { edges },
+    characters: { edges: [] },
+    recommendations: { nodes: [] },
   };
 }
 

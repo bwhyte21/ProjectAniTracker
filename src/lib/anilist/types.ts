@@ -87,6 +87,37 @@ export interface RelatedMediaEdge {
   node: RelatedMedia;
 }
 
+export type CharacterRole = "MAIN" | "SUPPORTING" | "BACKGROUND";
+
+export interface CharacterNameImage {
+  id: number;
+  name: { full: string | null };
+  image: { large: string | null } | null;
+  siteUrl: string | null;
+}
+
+export interface CharacterEdge {
+  role: CharacterRole;
+  node: CharacterNameImage;
+  subVAs: CharacterNameImage[] | null;
+  dubVAs: CharacterNameImage[] | null;
+}
+
+export interface RecommendationMedia {
+  id: number;
+  title: MediaTitle;
+  coverImage: MediaCoverImage | null;
+  format: MediaFormat | null;
+  episodes: number | null;
+  averageScore: number | null;
+  genres: string[] | null;
+}
+
+export interface RecommendationNode {
+  rating: number | null;
+  mediaRecommendation: RecommendationMedia | null;
+}
+
 export interface AnimeDetailMedia {
   id: number;
   title: AnimeDetailTitle;
@@ -103,4 +134,6 @@ export interface AnimeDetailMedia {
   studios: { nodes: { name: string }[] } | null;
   description: string | null;
   relations: { edges: RelatedMediaEdge[] | null } | null;
+  characters: { edges: CharacterEdge[] | null } | null;
+  recommendations: { nodes: RecommendationNode[] | null } | null;
 }

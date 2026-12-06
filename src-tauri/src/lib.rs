@@ -46,6 +46,7 @@ fn log_plugin<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .plugin(log_plugin())
         .setup(|app| {
             // The app-owned pool (ADR-0012) connects before any command
