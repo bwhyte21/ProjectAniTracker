@@ -74,7 +74,7 @@ jobs:
             (`chmod +x` first) -- the AppImage requires `webkit2gtk-4.1`,
             which most desktop distros preinstall.
 
-            App data lives under `~/.config/com.bryan.anitracker/` (Linux)
+            App data lives under `~/.config/com.anitracker.app/` (Linux)
             or the equivalent app-data directory on your OS.
           releaseDraft: true
           prerelease: false
