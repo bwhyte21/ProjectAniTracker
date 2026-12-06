@@ -21,4 +21,3 @@
 - Phase 28: Add Upcoming section for unaired anime
 - Phase 27: Replace AniList serial request queue with token bucket pacing
 - Bump cookie from 0.18.2 to 0.18.3 in /src-tauri
-
