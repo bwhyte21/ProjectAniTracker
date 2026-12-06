@@ -46,6 +46,12 @@ describe("synopsisText", () => {
     expect(synopsisText("a&nbsp;b")).toBe("a b");
   });
 
+  it("does not double-decode entities", () => {
+    expect(synopsisText("&amp;lt;")).toBe("&lt;");
+    expect(synopsisText("&amp;amp;")).toBe("&amp;");
+    expect(synopsisText("&amp;quot;quoted&amp;quot;")).toBe("&quot;quoted&quot;");
+  });
+
   it("trims surrounding whitespace", () => {
     expect(synopsisText("  <p>  Hello.  </p>  ")).toBe("Hello.");
   });
