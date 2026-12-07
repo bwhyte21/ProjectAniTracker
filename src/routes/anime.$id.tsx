@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAnimeById } from "@/lib/anilist/hooks";
+import { parseAnimeId, synopsisText } from "@/lib/anilist/media";
 import { relatedAnime } from "@/lib/anilist/queries";
 import { deriveSeason, SEASON_LABELS } from "@/lib/anilist/season";
 import type { AnimeDetailMedia, MediaFormat } from "@/lib/anilist/types";
@@ -61,39 +62,11 @@ const FORMAT_LABELS: Record<MediaFormat, string> = {
   MUSIC: "Music",
 };
 
-export function parseAnimeId(param: string): number | null {
-  const id = Number(param);
-  return Number.isInteger(id) && id > 0 ? id : null;
-}
-
 function humanizeEnum(value: string): string {
   return value
     .split("_")
     .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
     .join(" ");
-}
-
-const SYNOPSIS_ENTITIES: Record<string, string> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  nbsp: " ",
-  "#039": "'",
-  "#39": "'",
-};
-
-export function synopsisText(description: string): string {
-  return description
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/p>/gi, "\n\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&(amp|lt|gt|quot|apos|nbsp|#0?39);/gi, (match, entity: string) => {
-      const decoded = SYNOPSIS_ENTITIES[entity.toLowerCase()];
-      return decoded ?? match;
-    })
-    .trim();
 }
 
 function AnimeDetailPage() {
@@ -155,7 +128,7 @@ function AnimeDetail({ animeId }: { animeId: number }) {
   const libraryIds = new Set((library ?? []).map((anime) => anime.anilist_id));
 
   return (
-    <div className="flex flex-col gap-8 p-8">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 p-8">
       <div className="flex flex-col gap-6 md:flex-row">
         <div className="flex w-full shrink-0 flex-col gap-4 md:w-60">
           <CoverImage
@@ -218,7 +191,7 @@ function AnimeDetail({ animeId }: { animeId: number }) {
               {related.length > 0 && (
                 <section className="flex flex-col gap-3">
                   <h2 className="text-xl font-bold">Related Entries</h2>
-                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                  <div className="anime-card-grid">
                     {related.map((media) => (
                       <AnimeCard key={media.id} media={media} />
                     ))}
@@ -252,7 +225,7 @@ function TrackedAnimeDetail({ tracked, onRetry }: { tracked: TrackedAnime; onRet
       : null;
 
   return (
-    <div className="flex flex-col gap-8 p-8">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 p-8">
       <OfflineNotice message="Showing saved data." onRetry={onRetry} />
       <div className="flex flex-col gap-6 md:flex-row">
         <div className="flex w-full shrink-0 flex-col gap-4 md:w-60">

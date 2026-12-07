@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { parseAnimeId, synopsisText } from "../../src/routes/anime.$id";
-import { sharedGenreCount, trailerEmbedUrl } from "../../src/lib/anilist/media";
+import {
+  episodeWord,
+  parseAnimeId,
+  sharedGenreCount,
+  synopsisText,
+  trailerEmbedUrl,
+} from "../../src/lib/anilist/media";
 
 describe("parseAnimeId", () => {
   it("parses positive integer strings", () => {
@@ -42,8 +47,17 @@ describe("synopsisText", () => {
     expect(synopsisText("&quot;quoted&quot;")).toBe('"quoted"');
     expect(synopsisText("&#039;apostrophe&#039;")).toBe("'apostrophe'");
     expect(synopsisText("&apos;apos&apos;")).toBe("'apos'");
-    expect(synopsisText("&lt;tag&gt;")).toBe("<tag>");
+    expect(synopsisText("&lt;tag&gt;")).toBe("");
     expect(synopsisText("a&nbsp;b")).toBe("a b");
+  });
+
+  it("strips tags reintroduced by entity decoding", () => {
+    expect(synopsisText("&lt;script&gt;alert(1)&lt;/script&gt;")).toBe("alert(1)");
+  });
+
+  it("drops stray angle brackets that never form a complete tag", () => {
+    expect(synopsisText("&lt;script")).toBe("script");
+    expect(synopsisText("5 &lt; 10")).toBe("5  10");
   });
 
   it("does not double-decode entities", () => {
@@ -85,5 +99,17 @@ describe("trailerEmbedUrl", () => {
 
   it("returns null for non-YouTube trailer sites", () => {
     expect(trailerEmbedUrl({ id: "abc123", site: "dailymotion", thumbnail: null })).toBeNull();
+  });
+});
+
+describe("episodeWord", () => {
+  it("singularizes a count of 1", () => {
+    expect(episodeWord(1)).toBe("episode");
+  });
+
+  it("pluralizes every other count", () => {
+    expect(episodeWord(0)).toBe("episodes");
+    expect(episodeWord(2)).toBe("episodes");
+    expect(episodeWord(12)).toBe("episodes");
   });
 });

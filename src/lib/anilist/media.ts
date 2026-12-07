@@ -45,3 +45,46 @@ export function sharedGenreCount(genres: string[] | null, other: string[] | null
   const own = new Set(genres);
   return other.filter((genre) => own.has(genre)).length;
 }
+
+export function parseAnimeId(param: string): number | null {
+  const id = Number(param);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+export function episodeWord(count: number): string {
+  return count === 1 ? "episode" : "episodes";
+}
+
+const SYNOPSIS_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  "#039": "'",
+  "#39": "'",
+};
+
+export function synopsisText(description: string): string {
+  const decoded = description
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>/gi, "\n\n")
+    // Entities decode before the tag strip so decoding cannot
+    // reintroduce HTML into the result.
+    .replace(/&(amp|lt|gt|quot|apos|nbsp|#0?39);/gi, (match, entity: string) => {
+      const decodedEntity = SYNOPSIS_ENTITIES[entity.toLowerCase()];
+      return decodedEntity ?? match;
+    });
+  // A single strip pass can splice leftovers into new tags, so repeat
+  // until stable per CodeQL's remediation for
+  // js/incomplete-multi-character-sanitization, then drop stray angle
+  // brackets so an unterminated "<script" cannot survive either.
+  let text = decoded;
+  let previous: string;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]+>/g, "");
+  } while (text !== previous);
+  return text.replace(/[<>]/g, "").trim();
+}
