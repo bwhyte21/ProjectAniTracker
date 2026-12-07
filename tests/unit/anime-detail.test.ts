@@ -55,6 +55,11 @@ describe("synopsisText", () => {
     expect(synopsisText("&lt;script&gt;alert(1)&lt;/script&gt;")).toBe("alert(1)");
   });
 
+  it("drops stray angle brackets that never form a complete tag", () => {
+    expect(synopsisText("&lt;script")).toBe("script");
+    expect(synopsisText("5 &lt; 10")).toBe("5  10");
+  });
+
   it("does not double-decode entities", () => {
     expect(synopsisText("&amp;lt;")).toBe("&lt;");
     expect(synopsisText("&amp;amp;")).toBe("&amp;");

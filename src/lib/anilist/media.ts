@@ -67,18 +67,24 @@ const SYNOPSIS_ENTITIES: Record<string, string> = {
 };
 
 export function synopsisText(description: string): string {
-  return (
-    description
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<\/p>/gi, "\n\n")
-      // Entities decode before the tag strip so decoding cannot
-      // reintroduce HTML into the result (CodeQL
-      // js/incomplete-multi-character-sanitization).
-      .replace(/&(amp|lt|gt|quot|apos|nbsp|#0?39);/gi, (match, entity: string) => {
-        const decoded = SYNOPSIS_ENTITIES[entity.toLowerCase()];
-        return decoded ?? match;
-      })
-      .replace(/<[^>]+>/g, "")
-      .trim()
-  );
+  const decoded = description
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>/gi, "\n\n")
+    // Entities decode before the tag strip so decoding cannot
+    // reintroduce HTML into the result.
+    .replace(/&(amp|lt|gt|quot|apos|nbsp|#0?39);/gi, (match, entity: string) => {
+      const decodedEntity = SYNOPSIS_ENTITIES[entity.toLowerCase()];
+      return decodedEntity ?? match;
+    });
+  // A single strip pass can splice leftovers into new tags, so repeat
+  // until stable per CodeQL's remediation for
+  // js/incomplete-multi-character-sanitization, then drop stray angle
+  // brackets so an unterminated "<script" cannot survive either.
+  let text = decoded;
+  let previous: string;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]+>/g, "");
+  } while (text !== previous);
+  return text.replace(/[<>]/g, "").trim();
 }
