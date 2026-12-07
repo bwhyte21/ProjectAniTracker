@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0 (2026-12-07)
+
+- Update README with demo links for v0.1.0 and v0.5.0
+- Update version information in README.md
+- Add a library-scope info tooltip to the home schedule panel
+- Use the accent token for active tabs in dark-family themes
+- Phase 37: Add eight-theme color picker in settings
+- Phase 36: Auto-complete watch status on the episodes-seen max
+- Remove unterminated tags from synopsisText output
+- Close the entity-decode sanitization gap in synopsisText
+- Singularize episode counts on anime and library cards
+- Phase 35: Fix card, trailer, and details page sizing
+- Add clickable genre chips and rearrange detail page cards
+
 ## 0.4.0 (2026-12-06)
 
 - Reapply "Use RELEASE_PAT for version bump pushes"

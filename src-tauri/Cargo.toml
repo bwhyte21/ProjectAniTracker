@@ -1,6 +1,6 @@
 [package]
 name = "anitracker"
-version = "0.4.0"
+version = "0.5.0"
 description = "AniTracker - local-first anime tracker"
 authors = ["Bryan"]
 edition = "2021"
