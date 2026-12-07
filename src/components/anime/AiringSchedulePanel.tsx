@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { convertFileSrc } from "@tauri-apps/api/core";
+import { Info } from "lucide-react";
 import { CoverImage } from "@/components/anime/CoverImage";
 import { OfflineNotice } from "@/components/anime/OfflineState";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { groupScheduleByDay, scheduleEpisodeLabel } from "@/lib/anilist/airing";
 import { useLibraryAiring } from "@/lib/anilist/hooks";
 import type { NextAiringEpisode } from "@/lib/anilist/types";
@@ -48,7 +50,21 @@ export function AiringSchedulePanel() {
   return (
     <Card className="w-full shrink-0 xl:w-75">
       <CardHeader>
-        <CardTitle>Schedule</CardTitle>
+        <CardTitle className="flex items-center gap-1.5">
+          Schedule
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label="What the schedule shows"
+                className="text-muted-foreground"
+              >
+                <Info className="size-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>Only anime in your library are listed here.</TooltipContent>
+          </Tooltip>
+        </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {isPending && <p className="text-sm text-muted-foreground">Loading schedule...</p>}

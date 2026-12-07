@@ -4,6 +4,7 @@ import {
   frierenDetail,
   genreCollection,
   genreSearchMedia,
+  libraryAiringMedia,
   searchMedia,
   seasonalMedia,
   topMedia,
@@ -200,6 +201,8 @@ async function fulfillAniList(route: Route): Promise<void> {
     data = { Page: { media: topMedia } };
   } else if (query.includes("UpcomingAnime")) {
     data = { Page: { media: upcomingMedia } };
+  } else if (query.includes("LibraryAiring")) {
+    data = { Page: { media: libraryAiringMedia } };
   } else if (query.includes("AnimeDetail")) {
     data = { Media: frierenDetail };
   } else {

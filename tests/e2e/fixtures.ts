@@ -1,6 +1,7 @@
 // AniList GraphQL fixtures typed against the app's own interfaces, so
 // query-shape changes break compilation instead of silently rotting these.
 import type { AniListMedia, AnimeDetailMedia } from "../../src/lib/anilist/types";
+import type { LibraryAiringEntry } from "../../src/lib/anilist/queries";
 
 // Inline SVG data URIs keep the suite fully offline -- cover images render
 // without a single network request.
@@ -40,6 +41,19 @@ export const genreSearchMedia: AniListMedia[] = [frieren, cowboyBebop];
 export const trendingMedia: AniListMedia[] = [cowboyBebop, frieren, spyFamily];
 export const seasonalMedia: AniListMedia[] = [spyFamily, frieren];
 export const topMedia: AniListMedia[] = [cowboyBebop, frieren, spyFamily];
+
+// The Phase 30 batched airing query, answered for the seeded library: frieren
+// with an episode airing two days out, so the home schedule panel renders a
+// future-dated group.
+export const libraryAiringMedia: LibraryAiringEntry[] = [
+  {
+    id: 21,
+    nextAiringEpisode: {
+      episode: 10,
+      airingAt: Math.floor(Date.now() / 1000) + 2 * 24 * 60 * 60,
+    },
+  },
+];
 
 // Unaired shows carry a premiere date and no episode count (Phase 28).
 function unaired(
