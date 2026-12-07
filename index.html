@@ -7,9 +7,10 @@
     <title>AniTracker</title>
     <script>
       (function () {
+        var ids = ["dark", "light", "nebula", "deep-sea", "sage", "crimson", "dusk", "lagoon"];
         try {
           var stored = localStorage.getItem("anitracker-theme");
-          var theme = stored === "light" || stored === "dark" ? stored : null;
+          var theme = stored !== null && ids.indexOf(stored) !== -1 ? stored : null;
           if (!theme) {
             theme =
               window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches

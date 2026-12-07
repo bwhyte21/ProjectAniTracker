@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Moon, Settings, Sun } from "lucide-react";
+import { Check, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Switch } from "@/components/ui/switch";
 import { getMatureContent, setMatureContent } from "@/lib/mature-content";
-import { getActiveTheme, toggleTheme, type Theme } from "@/lib/theme";
+import { getActiveTheme, setTheme, THEMES, type Theme } from "@/lib/theme";
 import { getDbLocation, pickDbDirectory, setDbLocation } from "@/lib/db-location";
 
 const navLinks = [
@@ -39,7 +39,7 @@ const navLinks = [
 ] as const;
 
 export function Header() {
-  const [theme, setTheme] = useState<Theme>(getActiveTheme());
+  const [theme, setThemeState] = useState<Theme>(getActiveTheme());
   const [matureContent, setMatureContentState] = useState(getMatureContent());
   const [pendingDir, setPendingDir] = useState<string | null>(null);
   const queryClient = useQueryClient();
@@ -72,6 +72,11 @@ export function Header() {
     setMatureContent(enabled);
     setMatureContentState(enabled);
     queryClient.invalidateQueries({ queryKey: ["anilist"] });
+  };
+
+  const handleThemeChange = (id: Theme) => {
+    setTheme(id);
+    setThemeState(id);
   };
 
   const handleChangeLocation = async () => {
@@ -123,6 +128,27 @@ export function Header() {
               />
             </div>
             <DropdownMenuSeparator />
+            <DropdownMenuLabel>Theme</DropdownMenuLabel>
+            {THEMES.map((option) => (
+              <DropdownMenuItem
+                key={option.id}
+                onClick={() => handleThemeChange(option.id)}
+                aria-label={`Set theme to ${option.label}`}
+              >
+                <span className="flex gap-0.5">
+                  {option.swatches.map((swatch, i) => (
+                    <span
+                      key={i}
+                      className="size-3 rounded-[3px] border border-border/40"
+                      style={{ backgroundColor: swatch }}
+                    />
+                  ))}
+                </span>
+                <span className="flex-1">{option.label}</span>
+                {theme === option.id && <Check className="size-4 text-accent" />}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
             <DropdownMenuLabel>Database location</DropdownMenuLabel>
             <div className="px-2 py-1.5">
               <p
@@ -139,14 +165,6 @@ export function Header() {
             )}
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Toggle theme"
-          onClick={() => setTheme(toggleTheme())}
-        >
-          {theme === "dark" ? <Sun /> : <Moon />}
-        </Button>
       </div>
       <AlertDialog
         open={pendingDir !== null}
