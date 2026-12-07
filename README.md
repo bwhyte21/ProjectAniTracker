@@ -20,7 +20,8 @@ are no profiles, accounts, or social features -- the app is only a private track
   Completed, Paused, Dropped, ordered by most recently updated
 - Cover images downloaded and stored locally, so the library works fully
   offline (browse pages need a connection)
-- Dark mode (Scary Forest palette) and light mode, with the choice persisted
+- Eight color themes (Dark, Light, Nebula, Deep Sea, Sage, Crimson, Dusk,
+  Lagoon) pickable from the header settings, with the choice persisted
   across restarts
 - User-selectable database location: move the SQLite database to any directory
   (with a confirm-and-restart dialog) or reset it to the default, from the
