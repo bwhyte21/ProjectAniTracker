@@ -43,6 +43,7 @@ import {
   WATCH_STATUSES,
   WATCH_STATUS_LABELS,
   isWatchStatus,
+  shouldAutoComplete,
   type TrackedAnime,
   type WatchStatus,
 } from "@/lib/library/types";
@@ -381,12 +382,19 @@ function TrackingControls({
                     tracked.episodes_seen >= tracked.episode_count) ||
                   updateEpisodesSeenMutation.isPending
                 }
-                onClick={() =>
+                onClick={() => {
+                  const nextEpisodesSeen = tracked.episodes_seen + 1;
                   updateEpisodesSeenMutation.mutate({
                     anilistId: tracked.anilist_id,
-                    episodesSeen: tracked.episodes_seen + 1,
-                  })
-                }
+                    episodesSeen: nextEpisodesSeen,
+                  });
+                  if (shouldAutoComplete(tracked.status, nextEpisodesSeen, tracked.episode_count)) {
+                    updateWatchStatusMutation.mutate({
+                      anilistId: tracked.anilist_id,
+                      status: "completed",
+                    });
+                  }
+                }}
               >
                 <Plus />
               </Button>

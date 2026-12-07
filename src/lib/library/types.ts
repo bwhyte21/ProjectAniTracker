@@ -20,6 +20,18 @@ export function isWatchStatus(value: string): value is WatchStatus {
   return (WATCH_STATUSES as readonly string[]).includes(value);
 }
 
+// Reaching the known max while watching completes the show (Phase 36);
+// a TBA count has no max, and only Currently Watching ever flips.
+export function shouldAutoComplete(
+  status: WatchStatus,
+  nextEpisodesSeen: number,
+  episodeCount: number | null,
+): boolean {
+  return (
+    status === "currently-watching" && episodeCount !== null && nextEpisodesSeen >= episodeCount
+  );
+}
+
 export interface TrackedAnime {
   anilist_id: number;
   title: string;
