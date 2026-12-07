@@ -67,13 +67,18 @@ const SYNOPSIS_ENTITIES: Record<string, string> = {
 };
 
 export function synopsisText(description: string): string {
-  return description
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/p>/gi, "\n\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&(amp|lt|gt|quot|apos|nbsp|#0?39);/gi, (match, entity: string) => {
-      const decoded = SYNOPSIS_ENTITIES[entity.toLowerCase()];
-      return decoded ?? match;
-    })
-    .trim();
+  return (
+    description
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/p>/gi, "\n\n")
+      // Entities decode before the tag strip so decoding cannot
+      // reintroduce HTML into the result (CodeQL
+      // js/incomplete-multi-character-sanitization).
+      .replace(/&(amp|lt|gt|quot|apos|nbsp|#0?39);/gi, (match, entity: string) => {
+        const decoded = SYNOPSIS_ENTITIES[entity.toLowerCase()];
+        return decoded ?? match;
+      })
+      .replace(/<[^>]+>/g, "")
+      .trim()
+  );
 }

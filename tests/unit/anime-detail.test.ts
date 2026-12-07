@@ -47,8 +47,12 @@ describe("synopsisText", () => {
     expect(synopsisText("&quot;quoted&quot;")).toBe('"quoted"');
     expect(synopsisText("&#039;apostrophe&#039;")).toBe("'apostrophe'");
     expect(synopsisText("&apos;apos&apos;")).toBe("'apos'");
-    expect(synopsisText("&lt;tag&gt;")).toBe("<tag>");
+    expect(synopsisText("&lt;tag&gt;")).toBe("");
     expect(synopsisText("a&nbsp;b")).toBe("a b");
+  });
+
+  it("strips tags reintroduced by entity decoding", () => {
+    expect(synopsisText("&lt;script&gt;alert(1)&lt;/script&gt;")).toBe("alert(1)");
   });
 
   it("does not double-decode entities", () => {
