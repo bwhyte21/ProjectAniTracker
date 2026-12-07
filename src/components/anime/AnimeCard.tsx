@@ -3,7 +3,7 @@ import { AiringBadge } from "@/components/anime/AiringBadge";
 import { CoverImage } from "@/components/anime/CoverImage";
 import { Card } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { animeCardTitle, premiereLabel } from "@/lib/anilist/media";
+import { animeCardTitle, episodeWord, premiereLabel } from "@/lib/anilist/media";
 import type { AniListMedia } from "@/lib/anilist/types";
 
 interface AnimeCardProps {
@@ -35,7 +35,10 @@ export function AnimeCard({ media }: AnimeCardProps) {
             <div className="flex flex-col gap-1 px-3 py-3">
               <h3 className="line-clamp-2 text-sm leading-snug font-medium">{title}</h3>
               <p className="text-xs text-muted-foreground">
-                {premiere ?? (media.episodes ? `${media.episodes} episodes` : "Episodes TBA")}
+                {premiere ??
+                  (media.episodes
+                    ? `${media.episodes} ${episodeWord(media.episodes)}`
+                    : "Episodes TBA")}
               </p>
             </div>
           </Card>

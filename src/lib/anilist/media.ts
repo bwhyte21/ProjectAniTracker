@@ -51,6 +51,10 @@ export function parseAnimeId(param: string): number | null {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
+export function episodeWord(count: number): string {
+  return count === 1 ? "episode" : "episodes";
+}
+
 const SYNOPSIS_ENTITIES: Record<string, string> = {
   amp: "&",
   lt: "<",

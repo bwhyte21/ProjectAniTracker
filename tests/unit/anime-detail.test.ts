@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  episodeWord,
   parseAnimeId,
   sharedGenreCount,
   synopsisText,
@@ -89,5 +90,17 @@ describe("trailerEmbedUrl", () => {
 
   it("returns null for non-YouTube trailer sites", () => {
     expect(trailerEmbedUrl({ id: "abc123", site: "dailymotion", thumbnail: null })).toBeNull();
+  });
+});
+
+describe("episodeWord", () => {
+  it("singularizes a count of 1", () => {
+    expect(episodeWord(1)).toBe("episode");
+  });
+
+  it("pluralizes every other count", () => {
+    expect(episodeWord(0)).toBe("episodes");
+    expect(episodeWord(2)).toBe("episodes");
+    expect(episodeWord(12)).toBe("episodes");
   });
 });

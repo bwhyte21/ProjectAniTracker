@@ -3,6 +3,7 @@ import { convertFileSrc } from "@tauri-apps/api/core";
 import { AiringBadge } from "@/components/anime/AiringBadge";
 import { CoverImage } from "@/components/anime/CoverImage";
 import { Card } from "@/components/ui/card";
+import { episodeWord } from "@/lib/anilist/media";
 import type { NextAiringEpisode } from "@/lib/anilist/types";
 import { WATCH_STATUS_LABELS, type TrackedAnime } from "@/lib/library/types";
 
@@ -31,8 +32,8 @@ export function LibraryCard({ anime, nextAiring }: LibraryCardProps) {
           <h3 className="line-clamp-2 text-sm leading-snug font-medium">{anime.title}</h3>
           <p className="text-xs text-muted-foreground">
             {anime.episode_count !== null
-              ? `${anime.episodes_seen} / ${anime.episode_count} episodes`
-              : `${anime.episodes_seen} episodes`}
+              ? `${anime.episodes_seen} / ${anime.episode_count} ${episodeWord(anime.episode_count)}`
+              : `${anime.episodes_seen} ${episodeWord(anime.episodes_seen)}`}
           </p>
           <p className="text-xs text-muted-foreground">{WATCH_STATUS_LABELS[anime.status]}</p>
         </div>
