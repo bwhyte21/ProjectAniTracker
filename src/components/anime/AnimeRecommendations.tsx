@@ -31,7 +31,7 @@ export function AnimeRecommendations({ nodes, genres, libraryIds }: AnimeRecomme
   }
 
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+    <div className="anime-card-grid">
       {entries.map((entry) => {
         const shared = sharedGenreCount(genres, entry.genres);
         const inLibrary = libraryIds.has(entry.id);

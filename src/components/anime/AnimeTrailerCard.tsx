@@ -27,7 +27,7 @@ export function AnimeTrailerCard({ trailer }: AnimeTrailerCardProps) {
       <CardContent>
         {playing ? (
           <iframe
-            className="aspect-video w-full rounded-lg"
+            className="mx-auto block aspect-video w-full max-w-3xl rounded-lg"
             src={embedUrl}
             title="Trailer"
             allow="encrypted-media; picture-in-picture; fullscreen"
@@ -36,7 +36,7 @@ export function AnimeTrailerCard({ trailer }: AnimeTrailerCardProps) {
         ) : (
           <button
             type="button"
-            className="relative aspect-video w-full cursor-pointer overflow-hidden rounded-lg"
+            className="relative mx-auto block aspect-video w-full max-w-3xl cursor-pointer overflow-hidden rounded-lg"
             aria-label="Play trailer"
             onClick={() => setPlaying(true)}
           >

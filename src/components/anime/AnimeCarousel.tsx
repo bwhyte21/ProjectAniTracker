@@ -35,7 +35,7 @@ export function AnimeCarousel({ title, viewMoreTo, query }: AnimeCarouselProps) 
         </Link>
       </div>
       {isPending && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+        <div className="anime-card-grid">
           {Array.from({ length: 10 }, (_, index) => (
             <AnimeCardSkeleton key={index} />
           ))}
@@ -49,10 +49,7 @@ export function AnimeCarousel({ title, viewMoreTo, query }: AnimeCarouselProps) 
         <Carousel opts={{ align: "start" }}>
           <CarouselContent>
             {data.map((media) => (
-              <CarouselItem
-                key={media.id}
-                className="basis-1/2 sm:basis-1/3 md:basis-1/4 xl:basis-1/5"
-              >
+              <CarouselItem key={media.id} className="shrink-0 basis-44">
                 <AnimeCard media={media} />
               </CarouselItem>
             ))}

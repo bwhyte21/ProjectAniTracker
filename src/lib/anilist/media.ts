@@ -45,3 +45,31 @@ export function sharedGenreCount(genres: string[] | null, other: string[] | null
   const own = new Set(genres);
   return other.filter((genre) => own.has(genre)).length;
 }
+
+export function parseAnimeId(param: string): number | null {
+  const id = Number(param);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+const SYNOPSIS_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  "#039": "'",
+  "#39": "'",
+};
+
+export function synopsisText(description: string): string {
+  return description
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>/gi, "\n\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&(amp|lt|gt|quot|apos|nbsp|#0?39);/gi, (match, entity: string) => {
+      const decoded = SYNOPSIS_ENTITIES[entity.toLowerCase()];
+      return decoded ?? match;
+    })
+    .trim();
+}
