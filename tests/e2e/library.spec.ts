@@ -41,6 +41,14 @@ test("save round trip: add, library tab, update status and episodes, remove", as
   await page.getByRole("button", { name: "Decrease episodes seen" }).click();
   await expect(page.getByText("11 / 12")).toBeVisible();
 
+  // Reaching the max while Currently Watching auto-completes the show
+  // (Phase 36) -- the status select flips in the same interaction.
+  await page.getByRole("combobox").click();
+  await page.getByRole("option", { name: "Currently Watching" }).click();
+  await page.getByRole("button", { name: "Increase episodes seen" }).click();
+  await expect(page.getByText("12 / 12")).toBeVisible();
+  await expect(page.getByRole("combobox")).toHaveText(/Completed/);
+
   // Remove returns the Add to Library button and empties the Library.
   await page.getByRole("button", { name: "Remove from Library" }).click();
   await expect(page.getByRole("button", { name: "Add to Library" })).toBeVisible();
