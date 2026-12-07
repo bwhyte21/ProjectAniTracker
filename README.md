@@ -4,16 +4,15 @@ A personal, local-first anime tracker desktop app. Browse anime via AniList,
 track what you are watching, and keep your library on your own machine. There
 are no profiles, accounts, or social features -- the app is only a private tracker.
 
+## Demo
+
 - OLD (v0.1.0)
 
 <https://github.com/user-attachments/assets/6f67f0ba-249b-4d76-aaeb-c97507c68289>
 
-
 - NEW (v0.5.0)
 
 <https://github.com/user-attachments/assets/cc4eb42c-db24-49dd-99d9-3bb141e8411c>
-
-
 
 ## Features
 
