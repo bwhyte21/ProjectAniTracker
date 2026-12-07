@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { premiereLabel } from "../../src/components/anime/AnimeCard";
+import { premiereLabel } from "../../src/lib/anilist/media";
 
 describe("premiereLabel", () => {
   it("formats a known premiere date as month and year", () => {

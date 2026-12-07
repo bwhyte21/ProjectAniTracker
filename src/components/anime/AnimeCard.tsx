@@ -3,38 +3,11 @@ import { AiringBadge } from "@/components/anime/AiringBadge";
 import { CoverImage } from "@/components/anime/CoverImage";
 import { Card } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { AniListMedia, FuzzyDate } from "@/lib/anilist/types";
+import { animeCardTitle, premiereLabel } from "@/lib/anilist/media";
+import type { AniListMedia } from "@/lib/anilist/types";
 
 interface AnimeCardProps {
   media: AniListMedia;
-}
-
-export function animeCardTitle(media: AniListMedia): string {
-  return media.title.english ?? media.title.romaji ?? "Unknown title";
-}
-
-const MONTH_LABELS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-] as const;
-
-// Unaired shows have no episode count; upcoming cards show the premiere
-// date instead. Returns null when the premiere is unknown.
-export function premiereLabel(startDate: FuzzyDate | null | undefined): string | null {
-  if (startDate?.year == null || startDate.month == null) {
-    return null;
-  }
-  return `Premieres ${MONTH_LABELS[startDate.month - 1]} ${startDate.year}`;
 }
 
 export function AnimeCard({ media }: AnimeCardProps) {

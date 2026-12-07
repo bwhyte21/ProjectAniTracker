@@ -35,6 +35,22 @@ test("the details back button returns to the search with state intact", async ({
   await expect(page.getByRole("link", { name: /Frieren: Beyond Journey/ })).toBeVisible();
 });
 
+test("clicking a genre chip on a detail page searches by that genre", async ({ page }) => {
+  await page.goto("/anime/21");
+  await page.getByRole("link", { name: "Adventure", exact: true }).click();
+  await expect(page).toHaveURL(/\/search\?genre=Adventure$/);
+  await expect(page.getByRole("combobox").filter({ hasText: "Adventure" })).toBeVisible();
+  // The genre-filtered fixture serves Frieren and Cowboy Bebop, not Spy x
+  // Family, proving the genre reached AniList and not just the URL.
+  await expect(page.getByRole("link", { name: /Frieren: Beyond Journey/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Spy x Family/ })).toHaveCount(0);
+
+  // Back returns to the anime (Phase 12 history behavior).
+  await page.goBack();
+  await expect(page).toHaveURL(/\/anime\/21$/);
+  await expect(page.getByRole("heading", { name: "Sousou no Frieren", exact: true })).toBeVisible();
+});
+
 test("deep-linking straight to a detail page hides the back button", async ({ page }) => {
   await page.goto("/anime/21");
   await expect(page.getByRole("heading", { name: "Sousou no Frieren", exact: true })).toBeVisible();

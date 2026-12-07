@@ -32,6 +32,11 @@ export const cowboyBebop = media(1, "Cowboy Bebop", "Cowboy Bebop", 26);
 export const spyFamily = media(164636, "Spy x Family", null, 12);
 
 export const searchMedia: AniListMedia[] = [frieren, spyFamily, cowboyBebop];
+
+// Served when a search request carries a genre variable (Phase 34): a
+// distinct result set so the genre-chip E2E test proves the filter reached
+// AniList, not just the URL.
+export const genreSearchMedia: AniListMedia[] = [frieren, cowboyBebop];
 export const trendingMedia: AniListMedia[] = [cowboyBebop, frieren, spyFamily];
 export const seasonalMedia: AniListMedia[] = [spyFamily, frieren];
 export const topMedia: AniListMedia[] = [cowboyBebop, frieren, spyFamily];

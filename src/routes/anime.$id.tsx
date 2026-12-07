@@ -174,6 +174,10 @@ function AnimeDetail({ animeId }: { animeId: number }) {
             score={detail.averageScore ?? "-"}
             genres={genres}
           />
+          <AnimeScheduleCard
+            nodes={detail.airingSchedule?.nodes ?? null}
+            nextAiringEpisode={detail.nextAiringEpisode}
+          />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           <div className="flex flex-col gap-1">
@@ -192,18 +196,6 @@ function AnimeDetail({ animeId }: { animeId: number }) {
               <TabsTrigger value="recommendations">Recommendations</TabsTrigger>
             </TabsList>
             <TabsContent value="info" className="mt-4 flex flex-col gap-6">
-              {detail.nextAiringEpisode && (
-                <AnimeNextEpisodeCard
-                  nextAiringEpisode={detail.nextAiringEpisode}
-                  hasDub={(detail.characters?.edges ?? []).some(
-                    (edge) => (edge.dubVAs ?? []).length > 0,
-                  )}
-                />
-              )}
-              <AnimeScheduleCard
-                nodes={detail.airingSchedule?.nodes ?? null}
-                nextAiringEpisode={detail.nextAiringEpisode}
-              />
               {detail.description && (
                 <Card>
                   <CardContent className="flex flex-col gap-2">
@@ -215,6 +207,14 @@ function AnimeDetail({ animeId }: { animeId: number }) {
                 </Card>
               )}
               {detail.trailer && <AnimeTrailerCard trailer={detail.trailer} />}
+              {detail.nextAiringEpisode && (
+                <AnimeNextEpisodeCard
+                  nextAiringEpisode={detail.nextAiringEpisode}
+                  hasDub={(detail.characters?.edges ?? []).some(
+                    (edge) => (edge.dubVAs ?? []).length > 0,
+                  )}
+                />
+              )}
               {related.length > 0 && (
                 <section className="flex flex-col gap-3">
                   <h2 className="text-xl font-bold">Related Entries</h2>

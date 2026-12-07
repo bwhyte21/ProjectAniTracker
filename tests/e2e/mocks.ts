@@ -3,6 +3,7 @@ import type { Page, Route } from "@playwright/test";
 import {
   frierenDetail,
   genreCollection,
+  genreSearchMedia,
   searchMedia,
   seasonalMedia,
   topMedia,
@@ -180,11 +181,15 @@ export async function installIpcMock(page: Page): Promise<void> {
 // Serves one AniList GraphQL operation from typed fixtures, keyed on the
 // operation name embedded in the query text.
 async function fulfillAniList(route: Route): Promise<void> {
-  const body = JSON.parse(route.request().postData() ?? "{}") as { query?: string };
+  const body = JSON.parse(route.request().postData() ?? "{}") as {
+    query?: string;
+    variables?: { genre?: string };
+  };
   const query = body.query ?? "";
   let data: Record<string, unknown>;
   if (query.includes("SearchAnime")) {
-    data = { Page: { pageInfo: { hasNextPage: false }, media: searchMedia } };
+    const media = body.variables?.genre !== undefined ? genreSearchMedia : searchMedia;
+    data = { Page: { pageInfo: { hasNextPage: false }, media } };
   } else if (query.includes("GenreCollection")) {
     data = { GenreCollection: genreCollection };
   } else if (query.includes("TrendingAnime")) {
