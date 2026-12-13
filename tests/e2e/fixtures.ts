@@ -220,3 +220,16 @@ export const frierenDetail: AnimeDetailMedia = {
     ],
   },
 };
+
+// A releasing show for the Phase 38 aired-episode cap: 12 episodes total with
+// episode 11 not yet aired, so the Episodes Seen + caps at 10.
+export const releasingDetail: AnimeDetailMedia = {
+  ...frierenDetail,
+  id: 22,
+  title: { romaji: "Gekokujou", english: "Gekokujou", native: null },
+  status: "RELEASING",
+  nextAiringEpisode: {
+    episode: 11,
+    airingAt: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60,
+  },
+};

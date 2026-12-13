@@ -5,6 +5,7 @@ import {
   genreCollection,
   genreSearchMedia,
   libraryAiringMedia,
+  releasingDetail,
   searchMedia,
   seasonalMedia,
   topMedia,
@@ -184,7 +185,7 @@ export async function installIpcMock(page: Page): Promise<void> {
 async function fulfillAniList(route: Route): Promise<void> {
   const body = JSON.parse(route.request().postData() ?? "{}") as {
     query?: string;
-    variables?: { genre?: string };
+    variables?: { genre?: string; id?: number };
   };
   const query = body.query ?? "";
   let data: Record<string, unknown>;
@@ -204,7 +205,7 @@ async function fulfillAniList(route: Route): Promise<void> {
   } else if (query.includes("LibraryAiring")) {
     data = { Page: { media: libraryAiringMedia } };
   } else if (query.includes("AnimeDetail")) {
-    data = { Media: frierenDetail };
+    data = { Media: body.variables?.id === releasingDetail.id ? releasingDetail : frierenDetail };
   } else {
     return route.fulfill({
       status: 400,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { maxWatchableEpisodes } from "../../src/routes/anime.$id";
 import {
   episodeWord,
   parseAnimeId,
@@ -111,5 +112,29 @@ describe("episodeWord", () => {
     expect(episodeWord(0)).toBe("episodes");
     expect(episodeWord(2)).toBe("episodes");
     expect(episodeWord(12)).toBe("episodes");
+  });
+});
+
+describe("maxWatchableEpisodes", () => {
+  it("caps at the episode before nextAiringEpisode while releasing", () => {
+    expect(maxWatchableEpisodes({ episode: 11, airingAt: 0 }, 12)).toBe(10);
+    expect(maxWatchableEpisodes({ episode: 6, airingAt: 0 }, 12)).toBe(5);
+  });
+
+  it("caps at zero when nothing has aired yet", () => {
+    expect(maxWatchableEpisodes({ episode: 1, airingAt: 0 }, 12)).toBe(0);
+  });
+
+  it("falls back to episode_count when nextAiringEpisode is null", () => {
+    expect(maxWatchableEpisodes(null, 12)).toBe(12);
+  });
+
+  it("falls back to episode_count when nextAiringEpisode is undefined", () => {
+    expect(maxWatchableEpisodes(undefined, 12)).toBe(12);
+  });
+
+  it("returns null (uncapped) when neither airing data nor episode_count exists", () => {
+    expect(maxWatchableEpisodes(null, null)).toBeNull();
+    expect(maxWatchableEpisodes(undefined, null)).toBeNull();
   });
 });

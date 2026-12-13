@@ -26,12 +26,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAnimeById } from "@/lib/anilist/hooks";
 import { parseAnimeId, synopsisText } from "@/lib/anilist/media";
 import { relatedAnime } from "@/lib/anilist/queries";
 import { deriveSeason, SEASON_LABELS } from "@/lib/anilist/season";
-import type { AnimeDetailMedia, MediaFormat } from "@/lib/anilist/types";
+import type { AnimeDetailMedia, MediaFormat, NextAiringEpisode } from "@/lib/anilist/types";
 import {
   useDeleteAnime,
   useLibrary,
@@ -68,6 +69,19 @@ function humanizeEnum(value: string): string {
     .split("_")
     .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
     .join(" ");
+}
+
+// While a show is RELEASING, nextAiringEpisode.episode - 1 is the latest
+// aired episode; a null nextAiringEpisode (finished, or the finale just
+// aired) falls back to episode_count. A null return means uncapped (TBA).
+export function maxWatchableEpisodes(
+  nextAiringEpisode: NextAiringEpisode | null | undefined,
+  episodeCount: number | null,
+): number | null {
+  if (nextAiringEpisode) {
+    return nextAiringEpisode.episode - 1;
+  }
+  return episodeCount;
 }
 
 function AnimeDetailPage() {
@@ -276,6 +290,13 @@ function TrackingControls({
 
   const cover = detail?.coverImage?.large ?? "";
   const title = detail?.title.english ?? detail?.title.romaji ?? "Unknown title";
+  const nextAiring = detail?.nextAiringEpisode ?? null;
+  const maxWatchable = tracked ? maxWatchableEpisodes(nextAiring, tracked.episode_count) : null;
+  const airedCapReached =
+    tracked !== null &&
+    nextAiring !== null &&
+    maxWatchable !== null &&
+    tracked.episodes_seen >= maxWatchable;
 
   function handleSave(status: WatchStatus) {
     if (!detail) {
@@ -294,6 +315,33 @@ function TrackingControls({
       episodesSeen: status === "completed" && detail.episodes !== null ? detail.episodes : 0,
     });
   }
+
+  const increaseButton = tracked && (
+    <Button
+      variant="outline"
+      size="icon-sm"
+      aria-label="Increase episodes seen"
+      disabled={
+        (maxWatchable !== null && tracked.episodes_seen >= maxWatchable) ||
+        updateEpisodesSeenMutation.isPending
+      }
+      onClick={() => {
+        const nextEpisodesSeen = tracked.episodes_seen + 1;
+        updateEpisodesSeenMutation.mutate({
+          anilistId: tracked.anilist_id,
+          episodesSeen: nextEpisodesSeen,
+        });
+        if (shouldAutoComplete(tracked.status, nextEpisodesSeen, tracked.episode_count)) {
+          updateWatchStatusMutation.mutate({
+            anilistId: tracked.anilist_id,
+            status: "completed",
+          });
+        }
+      }}
+    >
+      <Plus />
+    </Button>
+  );
 
   return (
     <div className="flex flex-col gap-3">
@@ -373,31 +421,19 @@ function TrackingControls({
                 {tracked.episodes_seen}
                 {tracked.episode_count !== null ? ` / ${tracked.episode_count}` : ""}
               </span>
-              <Button
-                variant="outline"
-                size="icon-sm"
-                aria-label="Increase episodes seen"
-                disabled={
-                  (tracked.episode_count !== null &&
-                    tracked.episodes_seen >= tracked.episode_count) ||
-                  updateEpisodesSeenMutation.isPending
-                }
-                onClick={() => {
-                  const nextEpisodesSeen = tracked.episodes_seen + 1;
-                  updateEpisodesSeenMutation.mutate({
-                    anilistId: tracked.anilist_id,
-                    episodesSeen: nextEpisodesSeen,
-                  });
-                  if (shouldAutoComplete(tracked.status, nextEpisodesSeen, tracked.episode_count)) {
-                    updateWatchStatusMutation.mutate({
-                      anilistId: tracked.anilist_id,
-                      status: "completed",
-                    });
-                  }
-                }}
-              >
-                <Plus />
-              </Button>
+              {airedCapReached ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    {/* A disabled button never fires the pointer events the tooltip needs. */}
+                    <span tabIndex={-1} className="inline-flex">
+                      {increaseButton}
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent>Episode {nextAiring.episode} hasn't aired yet</TooltipContent>
+                </Tooltip>
+              ) : (
+                increaseButton
+              )}
             </div>
           </div>
           <Button
