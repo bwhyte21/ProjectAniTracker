@@ -10,7 +10,9 @@ interface AnimeTrailerCardProps {
 
 // The poster loads from i.ytimg.com, but nothing loads from YouTube itself
 // until the user clicks; the click swaps the poster for a no-cookie embed
-// without an autoplay parameter (honoring prefers-reduced-motion).
+// without an autoplay parameter (honoring prefers-reduced-motion). The
+// iframe sends a strict-origin referer, without which YouTube's player
+// fails with Error 153.
 export function AnimeTrailerCard({ trailer }: AnimeTrailerCardProps) {
   const [playing, setPlaying] = useState(false);
   const embedUrl = trailerEmbedUrl(trailer);
@@ -32,6 +34,7 @@ export function AnimeTrailerCard({ trailer }: AnimeTrailerCardProps) {
             title="Trailer"
             allow="encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
           />
         ) : (
           <button
