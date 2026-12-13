@@ -57,6 +57,40 @@ test("save round trip: add, library tab, update status and episodes, remove", as
   await expect(page.getByText("Nothing here yet.")).toBeVisible();
 });
 
+test("every releasing show keeps its badge past the 25-entry page cap", async ({ page }) => {
+  // Seed a library of 30 tracked shows (Phase 40): the mocked airing
+  // endpoint emulates AniList's 25-entry default page cap, so only the
+  // chunked, paginated query can badge all thirty cards.
+  await page.addInitScript(`
+    window.__E2E_LIBRARY = Array.from({ length: 30 }, (_, index) => ({
+      anilist_id: 5000 + index,
+      title: "Chunked Show " + (index + 1),
+      cover_image_path: "covers/" + (5000 + index) + ".jpg",
+      episode_count: 12,
+      season: "FALL",
+      year: 2023,
+      format: "TV",
+      status: "currently-watching",
+      episodes_seen: 4,
+      saved_at: "2024-01-01T00:00:00.000Z",
+      updated_at: "2024-01-01T00:00:00.000Z",
+    }));
+  `);
+  await page.goto("/library");
+
+  // The All tab badges every releasing card, including the five that a
+  // single unpaginated request would drop.
+  const cards = page.getByRole("link", { name: /Chunked Show \d+/ });
+  await expect(cards).toHaveCount(30);
+  await expect(page.getByText(/^Ep 5 /)).toHaveCount(30);
+
+  // The status tab shows the same set of badges.
+  await page.getByRole("tab", { name: "Currently Watching" }).click();
+  await expect(page).toHaveURL(/\/library\?status=currently-watching$/);
+  await expect(cards).toHaveCount(30);
+  await expect(page.getByText(/^Ep 5 /)).toHaveCount(30);
+});
+
 test("a rejected save shows an error toast and rolls back to the button", async ({ page }) => {
   await page.goto("/anime/21");
   await expect(page.getByRole("heading", { name: "Sousou no Frieren", exact: true })).toBeVisible();
