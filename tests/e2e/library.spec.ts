@@ -74,3 +74,38 @@ test("a rejected save shows an error toast and rolls back to the button", async 
   // ... and the optimistic save rolls back to the Add to Library button.
   await expect(page.getByRole("button", { name: "Add to Library" })).toBeVisible();
 });
+
+test("a releasing show's + stops at the latest aired episode", async ({ page }) => {
+  // Seed the library at 10/12 on a releasing show whose episode 11 hasn't
+  // aired (nextAiringEpisode.episode = 11, so the cap is 10 -- Phase 38).
+  await page.addInitScript(`
+    window.__E2E_LIBRARY = [{
+      anilist_id: 22,
+      title: "Gekokujou",
+      cover_image_path: "covers/22.jpg",
+      episode_count: 12,
+      season: "FALL",
+      year: 2023,
+      format: "TV",
+      status: "currently-watching",
+      episodes_seen: 10,
+      saved_at: "2024-01-01T00:00:00.000Z",
+      updated_at: "2024-01-01T00:00:00.000Z",
+    }];
+  `);
+  await page.goto("/anime/22");
+  await expect(page.getByRole("heading", { name: "Gekokujou", exact: true })).toBeVisible();
+
+  // The + is disabled at the aired cap, and hovering it explains why. The
+  // disabled button has pointer-events-none, so the hover lands on the
+  // tooltip trigger span wrapping it.
+  await expect(page.getByRole("button", { name: "Increase episodes seen" })).toBeDisabled();
+  await expect(page.getByText("10 / 12")).toBeVisible();
+  await page
+    .locator('span[data-slot="tooltip-trigger"]:has(button[aria-label="Increase episodes seen"])')
+    .hover();
+  await expect(page.getByText("Episode 11 hasn't aired yet")).toBeVisible();
+
+  // The - stays enabled so the count can come back down.
+  await expect(page.getByRole("button", { name: "Decrease episodes seen" })).toBeEnabled();
+});
