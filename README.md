@@ -10,9 +10,13 @@ are no profiles, accounts, or social features -- the app is only a private track
 
 <https://github.com/user-attachments/assets/6f67f0ba-249b-4d76-aaeb-c97507c68289>
 
-- NEW (v0.5.0)
+- RECENT (v0.5.0)
 
 <https://github.com/user-attachments/assets/cc4eb42c-db24-49dd-99d9-3bb141e8411c>
+
+- NEW (v0.6.0)
+
+<https://github.com/user-attachments/assets/70527697-946d-4b2f-9a56-18e331199cc0>
 
 ## Features
 
