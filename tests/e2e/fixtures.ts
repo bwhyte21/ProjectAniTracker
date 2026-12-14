@@ -55,6 +55,22 @@ export const libraryAiringMedia: LibraryAiringEntry[] = [
   },
 ];
 
+// Phase 40: thirty releasing shows past AniList's 25-entry default page cap.
+// The E2E mock answers each id batch from this pool (see mocks.ts), so a
+// library seeded with all thirty proves the chunked query badges every card.
+export const libraryAiringPool: LibraryAiringEntry[] = [
+  ...libraryAiringMedia,
+  ...Array.from({ length: 30 }, (_, index): LibraryAiringEntry => {
+    return {
+      id: 5000 + index,
+      nextAiringEpisode: {
+        episode: 5,
+        airingAt: Math.floor(Date.now() / 1000) + 2 * 24 * 60 * 60,
+      },
+    };
+  }),
+];
+
 // Unaired shows carry a premiere date and no episode count (Phase 28).
 function unaired(
   id: number,

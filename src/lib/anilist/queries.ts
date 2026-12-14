@@ -455,8 +455,8 @@ export interface LibraryAiringEntry {
 }
 
 const LIBRARY_AIRING_DOCUMENT = `
-  query LibraryAiring($ids: [Int]) {
-    Page {
+  query LibraryAiring($ids: [Int], $page: Int, $perPage: Int) {
+    Page(page: $page, perPage: $perPage) {
       media(id_in: $ids, type: ANIME) {
         id
         nextAiringEpisode {
@@ -468,10 +468,18 @@ const LIBRARY_AIRING_DOCUMENT = `
   }
 `;
 
-// One batched request for the whole library (Phase 30); the ids come from the
-// local SQLite rows, so no isAdult handling applies.
-export async function libraryAiring(ids: number[]): Promise<LibraryAiringEntry[]> {
-  const data = await anilistRequest<unknown>(LIBRARY_AIRING_DOCUMENT, { ids });
+// AniList caps a Page at 25 media when no perPage is sent, so an unpaginated
+// id_in request silently truncates past 25 ids (Phase 40). Ids are chunked
+// client-side into batches of 50 -- the server-side perPage cap, confirmed
+// live with a 40-id query returning every entry.
+const LIBRARY_AIRING_CHUNK_SIZE = 50;
+
+async function libraryAiringBatch(ids: number[]): Promise<LibraryAiringEntry[]> {
+  const data = await anilistRequest<unknown>(LIBRARY_AIRING_DOCUMENT, {
+    ids,
+    page: 1,
+    perPage: LIBRARY_AIRING_CHUNK_SIZE,
+  });
   if (typeof data !== "object" || data === null) {
     throw new AniListError("AniList returned an unexpected response shape.");
   }
@@ -484,4 +492,17 @@ export async function libraryAiring(ids: number[]): Promise<LibraryAiringEntry[]
     throw new AniListError("AniList returned an unexpected response shape.");
   }
   return media as LibraryAiringEntry[];
+}
+
+// Batched requests for the tracked ids' next-episode data (Phase 30); the ids
+// come from the local SQLite rows, so no isAdult handling applies. Batches run
+// sequentially through the Phase 27 token bucket -- a library above 50 shows
+// costs a second request, well within budget.
+export async function libraryAiring(ids: number[]): Promise<LibraryAiringEntry[]> {
+  const entries: LibraryAiringEntry[] = [];
+  for (let start = 0; start < ids.length; start += LIBRARY_AIRING_CHUNK_SIZE) {
+    const batch = ids.slice(start, start + LIBRARY_AIRING_CHUNK_SIZE);
+    entries.push(...(await libraryAiringBatch(batch)));
+  }
+  return entries;
 }

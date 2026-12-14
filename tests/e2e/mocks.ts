@@ -4,7 +4,7 @@ import {
   frierenDetail,
   genreCollection,
   genreSearchMedia,
-  libraryAiringMedia,
+  libraryAiringPool,
   releasingDetail,
   searchMedia,
   seasonalMedia,
@@ -185,7 +185,7 @@ export async function installIpcMock(page: Page): Promise<void> {
 async function fulfillAniList(route: Route): Promise<void> {
   const body = JSON.parse(route.request().postData() ?? "{}") as {
     query?: string;
-    variables?: { genre?: string; id?: number };
+    variables?: { genre?: string; id?: number; ids?: number[]; perPage?: number };
   };
   const query = body.query ?? "";
   let data: Record<string, unknown>;
@@ -203,7 +203,16 @@ async function fulfillAniList(route: Route): Promise<void> {
   } else if (query.includes("UpcomingAnime")) {
     data = { Page: { media: upcomingMedia } };
   } else if (query.includes("LibraryAiring")) {
-    data = { Page: { media: libraryAiringMedia } };
+    // Emulates the live API (Phase 40): entries are limited to the
+    // requested id batch and capped at perPage -- or the 25-entry default
+    // when the request is unpaginated, which is the truncation the
+    // chunked query exists to avoid.
+    const requested = body.variables?.ids;
+    const perPage = body.variables?.perPage ?? 25;
+    const entries = requested
+      ? libraryAiringPool.filter((entry) => requested.includes(entry.id))
+      : libraryAiringPool;
+    data = { Page: { media: entries.slice(0, perPage) } };
   } else if (query.includes("AnimeDetail")) {
     data = { Media: body.variables?.id === releasingDetail.id ? releasingDetail : frierenDetail };
   } else {
