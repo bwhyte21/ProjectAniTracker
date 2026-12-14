@@ -42,6 +42,12 @@ export const trendingMedia: AniListMedia[] = [cowboyBebop, frieren, spyFamily];
 export const seasonalMedia: AniListMedia[] = [spyFamily, frieren];
 export const topMedia: AniListMedia[] = [cowboyBebop, frieren, spyFamily];
 
+// Phase 41: a row long enough to overflow a narrow viewport, so the
+// auto-cycle E2E test observes scrollNext advancing and then wrapping.
+export const autoCycleMedia: AniListMedia[] = Array.from({ length: 5 }, (_, index) =>
+  media(7000 + index, `Auto Cycle ${index + 1}`, null, 12),
+);
+
 // The Phase 30 batched airing query, answered for the seeded library: frieren
 // with an episode airing two days out, so the home schedule panel renders a
 // future-dated group.

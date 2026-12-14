@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
@@ -10,7 +11,9 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  type CarouselApi,
 } from "@/components/ui/carousel";
+import { useAutoCycle } from "@/hooks/useAutoCycle";
 import type { AniListMedia } from "@/lib/anilist/types";
 
 interface AnimeCarouselProps {
@@ -21,6 +24,8 @@ interface AnimeCarouselProps {
 
 export function AnimeCarousel({ title, viewMoreTo, query }: AnimeCarouselProps) {
   const { data, error, isPending, isError } = query;
+  const [api, setApi] = useState<CarouselApi>();
+  useAutoCycle(api);
 
   return (
     <section className="flex flex-col gap-3">
@@ -46,7 +51,7 @@ export function AnimeCarousel({ title, viewMoreTo, query }: AnimeCarouselProps) 
         <p className="text-sm text-muted-foreground">No anime found.</p>
       )}
       {data && data.length > 0 && (
-        <Carousel opts={{ align: "start" }}>
+        <Carousel opts={{ align: "start" }} setApi={setApi}>
           <CarouselContent>
             {data.map((media) => (
               <CarouselItem key={media.id} className="shrink-0 basis-44">
