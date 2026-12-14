@@ -4,6 +4,7 @@ import {
   episodeWord,
   parseAnimeId,
   sharedGenreCount,
+  sourceSearchUrl,
   synopsisText,
   trailerEmbedUrl,
 } from "../../src/lib/anilist/media";
@@ -112,6 +113,38 @@ describe("episodeWord", () => {
     expect(episodeWord(0)).toBe("episodes");
     expect(episodeWord(2)).toBe("episodes");
     expect(episodeWord(12)).toBe("episodes");
+  });
+});
+
+describe("sourceSearchUrl", () => {
+  it("builds a MangaMart search URL for each purchasable source", () => {
+    expect(sourceSearchUrl("MANGA", "Frieren")).toBe("https://mangamart.com/search?q=Frieren");
+    expect(sourceSearchUrl("LIGHT_NOVEL", "Frieren")).toBe(
+      "https://mangamart.com/search?q=Frieren",
+    );
+    expect(sourceSearchUrl("NOVEL", "Frieren")).toBe("https://mangamart.com/search?q=Frieren");
+  });
+
+  it("encodes titles with spaces and punctuation", () => {
+    expect(sourceSearchUrl("MANGA", "Frieren: Beyond Journey's End")).toBe(
+      "https://mangamart.com/search?q=Frieren%3A%20Beyond%20Journey's%20End",
+    );
+    expect(sourceSearchUrl("MANGA", "Spy x Family")).toBe(
+      "https://mangamart.com/search?q=Spy%20x%20Family",
+    );
+  });
+
+  it("returns null for non-purchasable sources", () => {
+    expect(sourceSearchUrl("ORIGINAL", "Frieren")).toBeNull();
+    expect(sourceSearchUrl("VISUAL_NOVEL", "Frieren")).toBeNull();
+    expect(sourceSearchUrl("GAME", "Frieren")).toBeNull();
+    expect(sourceSearchUrl("OTHER", "Frieren")).toBeNull();
+    expect(sourceSearchUrl("PICTURE_BOOK", "Frieren")).toBeNull();
+  });
+
+  it("returns null when the source is missing", () => {
+    expect(sourceSearchUrl(null, "Frieren")).toBeNull();
+    expect(sourceSearchUrl(undefined, "Frieren")).toBeNull();
   });
 });
 

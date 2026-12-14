@@ -255,3 +255,12 @@ export const releasingDetail: AnimeDetailMedia = {
     airingAt: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60,
   },
 };
+
+// An original work for the Phase 42 source links: nothing to buy, so the
+// Source row stays plain text.
+export const originalDetail: AnimeDetailMedia = {
+  ...frierenDetail,
+  id: 23,
+  title: { romaji: "Original Work", english: "Original Work", native: null },
+  source: "ORIGINAL",
+};

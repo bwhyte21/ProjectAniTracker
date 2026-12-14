@@ -24,6 +24,8 @@ are no profiles, accounts, or social features -- the app is only a private track
   across restarts
 - Anime detail pages with titles, metadata, genres, score, and related entries
 - Click a genre on a detail page to search by it
+- Purchasable sources (manga, light novel, novel) on a detail page link to a
+  MangaMart title search opened in the system browser
 - Personal library with watch statuses: Currently Watching, Plan to Watch,
   Completed, Paused, Dropped, ordered by most recently updated
 - Cover images downloaded and stored locally, so the library works fully
