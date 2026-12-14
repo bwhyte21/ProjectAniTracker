@@ -1,6 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { convertFileSrc } from "@tauri-apps/api/core";
-import { ArrowLeft, Minus, Plus } from "lucide-react";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { ArrowLeft, ExternalLink, Minus, Plus } from "lucide-react";
 import { AnimeCard } from "@/components/anime/AnimeCard";
 import { AnimeCast } from "@/components/anime/AnimeCast";
 import { AnimeInfoCard } from "@/components/anime/AnimeInfoCard";
@@ -29,10 +30,16 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAnimeById } from "@/lib/anilist/hooks";
-import { parseAnimeId, synopsisText } from "@/lib/anilist/media";
+import { reportError } from "@/lib/errors";
+import { parseAnimeId, sourceSearchUrl, synopsisText } from "@/lib/anilist/media";
 import { relatedAnime } from "@/lib/anilist/queries";
 import { deriveSeason, SEASON_LABELS } from "@/lib/anilist/season";
-import type { AnimeDetailMedia, MediaFormat, NextAiringEpisode } from "@/lib/anilist/types";
+import type {
+  AnimeDetailMedia,
+  MediaFormat,
+  MediaSource,
+  NextAiringEpisode,
+} from "@/lib/anilist/types";
 import {
   useDeleteAnime,
   useLibrary,
@@ -69,6 +76,36 @@ function humanizeEnum(value: string): string {
     .split("_")
     .map((word) => word.charAt(0) + word.slice(1).toLowerCase())
     .join(" ");
+}
+
+// Phase 25 boundary rule: the store search URL only opens externally
+// through the opener plugin, and only after an https check -- it is never
+// rendered as an href.
+function openSourceSearch(url: string): void {
+  if (!url.startsWith("https://")) {
+    return;
+  }
+  openUrl(url).catch(reportError);
+}
+
+// Purchasable sources link to a store search; everything else renders
+// today's plain text.
+function SourceValue({ source, title }: { source: MediaSource | null; title: string }) {
+  const url = sourceSearchUrl(source, title);
+  if (!source || !url) {
+    return <span>{source ? humanizeEnum(source) : "-"}</span>;
+  }
+  return (
+    <button
+      type="button"
+      title={url}
+      className="inline-flex items-center gap-1 text-left text-sm text-foreground underline-offset-4 hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+      onClick={() => openSourceSearch(url)}
+    >
+      {humanizeEnum(source)}
+      <ExternalLink aria-hidden="true" className="size-3" />
+    </button>
+  );
 }
 
 // While a show is RELEASING, nextAiringEpisode.episode - 1 is the latest
@@ -158,7 +195,7 @@ function AnimeDetail({ animeId }: { animeId: number }) {
             status={detail.status ? humanizeEnum(detail.status) : "-"}
             season={seasonText ?? "-"}
             studios={studios || "-"}
-            source={detail.source ? humanizeEnum(detail.source) : "-"}
+            source={<SourceValue source={detail.source} title={title} />}
             score={detail.averageScore ?? "-"}
             genres={genres}
           />

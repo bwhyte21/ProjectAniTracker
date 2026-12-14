@@ -1,4 +1,4 @@
-import type { AniListMedia, FuzzyDate, MediaTrailer } from "./types";
+import type { AniListMedia, FuzzyDate, MediaSource, MediaTrailer } from "./types";
 
 // English title preferred, romaji fallback, matching the detail page.
 export function animeCardTitle(media: AniListMedia): string {
@@ -36,6 +36,22 @@ export function trailerEmbedUrl(trailer: MediaTrailer): string | null {
     return null;
   }
   return `https://www.youtube-nocookie.com/embed/${trailer.id}`;
+}
+
+// Sources a reader can actually buy in print; everything else has no
+// purchasable original, so the detail page renders plain text.
+const PURCHASABLE_SOURCES: ReadonlySet<MediaSource> = new Set(["MANGA", "LIGHT_NOVEL", "NOVEL"]);
+
+// MangaMart is a Shopify storefront (verified live); this builder is the
+// single place to swap in a fallback store search URL if that ever changes.
+export function sourceSearchUrl(
+  source: MediaSource | null | undefined,
+  title: string,
+): string | null {
+  if (!source || !PURCHASABLE_SOURCES.has(source)) {
+    return null;
+  }
+  return `https://mangamart.com/search?q=${encodeURIComponent(title)}`;
 }
 
 export function sharedGenreCount(genres: string[] | null, other: string[] | null): number {

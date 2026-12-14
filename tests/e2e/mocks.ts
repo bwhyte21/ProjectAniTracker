@@ -5,6 +5,7 @@ import {
   genreCollection,
   genreSearchMedia,
   libraryAiringPool,
+  originalDetail,
   releasingDetail,
   searchMedia,
   seasonalMedia,
@@ -214,7 +215,13 @@ async function fulfillAniList(route: Route): Promise<void> {
       : libraryAiringPool;
     data = { Page: { media: entries.slice(0, perPage) } };
   } else if (query.includes("AnimeDetail")) {
-    data = { Media: body.variables?.id === releasingDetail.id ? releasingDetail : frierenDetail };
+    const detail =
+      body.variables?.id === releasingDetail.id
+        ? releasingDetail
+        : body.variables?.id === originalDetail.id
+          ? originalDetail
+          : frierenDetail;
+    data = { Media: detail };
   } else {
     return route.fulfill({
       status: 400,

@@ -118,3 +118,23 @@ test("the detail page tabs show cast and recommendations", async ({ page }) => {
   await expect(page.getByText("In your library")).toBeVisible();
   await expect(page.getByRole("link", { name: /Made in Abyss/ })).toBeVisible();
 });
+
+test("the Source row links purchasable sources to a store search", async ({ page }) => {
+  // Frieren is a MANGA adaptation: the Source row opens a MangaMart title
+  // search through the opener, never an href.
+  await page.goto("/anime/21");
+  const source = page.getByRole("button", { name: "Manga", exact: true });
+  await expect(source).toBeVisible();
+  await source.click();
+  const openedUrls = await page.evaluate(
+    () => (window as Window & { __E2E_OPEN_URLS?: string[] }).__E2E_OPEN_URLS ?? [],
+  );
+  expect(openedUrls).toEqual([
+    "https://mangamart.com/search?q=Frieren%3A%20Beyond%20Journey's%20End",
+  ]);
+
+  // An original work has nothing to buy: plain text, no button.
+  await page.goto("/anime/23");
+  await expect(page.getByText("Original", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Original", exact: true })).toHaveCount(0);
+});
