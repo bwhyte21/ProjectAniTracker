@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 (2026-12-14)
+
+- Revise versioning information in README.md
+- Link purchasable sources to a MangaMart store search
+- Auto-cycle the home carousels every 7 seconds
+- Chunk the library airing query past AniList's page cap
+- Send a strict-origin referer on the trailer embed iframe
+- Cap the Episodes Seen + at the latest aired episode
+
 ## 0.5.0 (2026-12-07)
 
 - Update README with demo links for v0.1.0 and v0.5.0
