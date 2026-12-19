@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 (2026-12-19)
+
+- Refresh stale episode counts from the batched airing query
+
 ## 0.6.0 (2026-12-14)
 
 - Revise versioning information in README.md
