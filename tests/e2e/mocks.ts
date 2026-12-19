@@ -66,11 +66,16 @@ function ipcHandler(cmd: string, payload: IpcPayload | undefined): unknown {
     __E2E_OPEN_URLS?: string[];
   };
   const db = (w.__E2E_LIBRARY ??= []);
+  // The real commands cross the IPC serialization boundary, so every invoke
+  // returns fresh objects; without the clone, in-place row mutations keep
+  // the same references and TanStack's structural sharing never sees a
+  // data change to notify observers with.
+  const dbClone = () => JSON.parse(JSON.stringify(db)) as MockLibraryRow[];
   switch (cmd) {
     case "get_library":
-      return db;
+      return dbClone();
     case "get_library_by_status":
-      return db.filter((row) => row.status === payload?.status);
+      return dbClone().filter((row) => row.status === payload?.status);
     case "save_anime": {
       // Tests set this flag to exercise the error-toast path (Phase 20).
       if (w.__E2E_FAIL_SAVE) {
@@ -110,6 +115,15 @@ function ipcHandler(cmd: string, payload: IpcPayload | undefined): unknown {
       if (row) {
         row.episodes_seen = payload?.episodesSeen ?? 0;
         row.updated_at = new Date().toISOString();
+      }
+      return null;
+    }
+    case "update_episode_count": {
+      const row = db.find((existing) => existing.anilist_id === payload?.anilistId);
+      if (row) {
+        // Like the Rust command, the background refresh leaves updated_at
+        // alone so it never reshuffles the recency ordering.
+        row.episode_count = payload?.episodeCount ?? null;
       }
       return null;
     }

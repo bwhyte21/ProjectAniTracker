@@ -451,6 +451,7 @@ export function relatedAnime(detail: AnimeDetailMedia): AniListMedia[] {
 
 export interface LibraryAiringEntry {
   id: number;
+  episodes: number | null;
   nextAiringEpisode: NextAiringEpisode | null;
 }
 
@@ -459,6 +460,7 @@ const LIBRARY_AIRING_DOCUMENT = `
     Page(page: $page, perPage: $perPage) {
       media(id_in: $ids, type: ANIME) {
         id
+        episodes
         nextAiringEpisode {
           episode
           airingAt

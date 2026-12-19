@@ -126,6 +126,17 @@ fn validate_anilist_id(anilist_id: i64) -> Result<(), String> {
     }
 }
 
+fn validate_episode_count(episode_count: i64) -> Result<(), String> {
+    if episode_count >= 0 {
+        Ok(())
+    } else {
+        Err(logged_error(
+            "invalid episode_count",
+            "expected a non-negative episode count",
+        ))
+    }
+}
+
 fn validate_episodes_seen(episodes_seen: i64) -> Result<(), String> {
     if episodes_seen >= 0 {
         Ok(())
@@ -274,6 +285,39 @@ pub async fn update_episodes_seen(
     Ok(())
 }
 
+// A background metadata refresh, not a user mutation: the update
+// deliberately skips updated_at so it never reshuffles the Phase 23
+// recency ordering (ADR-0011).
+async fn set_episode_count(
+    pool: &SqlitePool,
+    anilist_id: i64,
+    episode_count: i64,
+) -> Result<(), String> {
+    let result = sqlx::query("UPDATE tracked_anime SET episode_count = ? WHERE anilist_id = ?")
+        .bind(episode_count)
+        .bind(anilist_id)
+        .execute(pool)
+        .await
+        .map_err(|e| logged_error("failed to update episode count", e))?;
+
+    if result.rows_affected() == 0 {
+        return Err(format!("no tracked anime with anilist_id {anilist_id}"));
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn update_episode_count(
+    app: AppHandle,
+    anilist_id: i64,
+    episode_count: i64,
+) -> Result<(), String> {
+    validate_anilist_id(anilist_id)?;
+    validate_episode_count(episode_count)?;
+    let pool = db_pool(&app).await?;
+    set_episode_count(&pool, anilist_id, episode_count).await
+}
+
 #[tauri::command]
 pub async fn delete_anime(app: AppHandle, anilist_id: i64) -> Result<(), String> {
     validate_anilist_id(anilist_id)?;
@@ -366,6 +410,13 @@ mod tests {
         assert!(validate_anilist_id(1).is_ok());
         assert!(validate_anilist_id(0).is_err());
         assert!(validate_anilist_id(-1).is_err());
+    }
+
+    #[test]
+    fn validate_episode_count_rejects_negative_counts() {
+        assert!(validate_episode_count(0).is_ok());
+        assert!(validate_episode_count(12).is_ok());
+        assert!(validate_episode_count(-1).is_err());
     }
 
     #[test]
@@ -482,6 +533,40 @@ mod tests {
                 row.get::<String, _>("updated_at")
             );
         }
+    }
+
+    #[tokio::test]
+    async fn update_episode_count_refreshes_the_snapshot_without_touching_recency() {
+        let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
+
+        for migration in migrations() {
+            sqlx::raw_sql(migration.sql).execute(&pool).await.unwrap();
+        }
+
+        // A finished show saved while its count was TBA (Phase 43): the
+        // snapshot is null while episodes_seen already sits at 10.
+        sqlx::query(
+            "INSERT INTO tracked_anime
+                (anilist_id, title, cover_image_path, episode_count, status, episodes_seen, saved_at, updated_at)
+             VALUES (1, 'Finished Show', '/covers/1.jpg', NULL, 'completed', 10, '2024-01-01 00:00:00', '2024-01-01 00:00:00')",
+        )
+        .execute(&pool)
+        .await
+        .unwrap();
+
+        set_episode_count(&pool, 1, 12).await.unwrap();
+
+        let row = sqlx::query("SELECT * FROM tracked_anime WHERE anilist_id = 1")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        let anime = row_to_tracked_anime(&row);
+        assert_eq!(anime.episode_count, Some(12));
+        assert_eq!(anime.episodes_seen, 10);
+        assert_eq!(anime.updated_at, "2024-01-01 00:00:00");
+
+        // A refresh for an untracked id is an error, not a silent no-op.
+        assert!(set_episode_count(&pool, 999, 12).await.is_err());
     }
 
     #[tokio::test]

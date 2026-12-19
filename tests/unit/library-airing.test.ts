@@ -25,6 +25,7 @@ function stubAniList() {
     const body = JSON.parse(init.body as string) as GraphQLRequest;
     const entries: LibraryAiringEntry[] = (body.variables.ids ?? []).map((id) => ({
       id,
+      episodes: 12,
       nextAiringEpisode: { episode: 10, airingAt: 1768000000 },
     }));
     return new Response(JSON.stringify({ data: { Page: { media: entries } } }), {

@@ -328,7 +328,10 @@ function TrackingControls({
   const cover = detail?.coverImage?.large ?? "";
   const title = detail?.title.english ?? detail?.title.romaji ?? "Unknown title";
   const nextAiring = detail?.nextAiringEpisode ?? null;
-  const maxWatchable = tracked ? maxWatchableEpisodes(nextAiring, tracked.episode_count) : null;
+  // The live count wins whenever the detail query has data; the offline
+  // TrackedAnimeDetail variant falls back to the (refreshed) snapshot.
+  const episodeCount = detail?.episodes ?? tracked?.episode_count ?? null;
+  const maxWatchable = tracked ? maxWatchableEpisodes(nextAiring, episodeCount) : null;
   const airedCapReached =
     tracked !== null &&
     nextAiring !== null &&
@@ -368,7 +371,7 @@ function TrackingControls({
           anilistId: tracked.anilist_id,
           episodesSeen: nextEpisodesSeen,
         });
-        if (shouldAutoComplete(tracked.status, nextEpisodesSeen, tracked.episode_count)) {
+        if (shouldAutoComplete(tracked.status, nextEpisodesSeen, episodeCount)) {
           updateWatchStatusMutation.mutate({
             anilistId: tracked.anilist_id,
             status: "completed",
@@ -414,7 +417,6 @@ function TrackingControls({
                   anilistId: tracked.anilist_id,
                   status: value,
                 });
-                const episodeCount = detail?.episodes ?? tracked.episode_count;
                 if (value === "completed" && episodeCount !== null) {
                   updateEpisodesSeenMutation.mutate({
                     anilistId: tracked.anilist_id,
@@ -456,7 +458,7 @@ function TrackingControls({
               </Button>
               <span className="min-w-16 text-center text-sm">
                 {tracked.episodes_seen}
-                {tracked.episode_count !== null ? ` / ${tracked.episode_count}` : ""}
+                {episodeCount !== null ? ` / ${episodeCount}` : ""}
               </span>
               {airedCapReached ? (
                 <Tooltip>
