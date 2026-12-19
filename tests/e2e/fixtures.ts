@@ -54,12 +54,22 @@ export const autoCycleMedia: AniListMedia[] = Array.from({ length: 5 }, (_, inde
 export const libraryAiringMedia: LibraryAiringEntry[] = [
   {
     id: 21,
+    episodes: 12,
     nextAiringEpisode: {
       episode: 10,
       airingAt: Math.floor(Date.now() / 1000) + 2 * 24 * 60 * 60,
     },
   },
 ];
+
+// Phase 43: a finished show saved while its count was TBA. The batched
+// query carries the live 12 while the seeded row's snapshot is null, so
+// the refresh writes the missing "/ total" half.
+export const finishedAiringEntry: LibraryAiringEntry = {
+  id: 6000,
+  episodes: 12,
+  nextAiringEpisode: null,
+};
 
 // Phase 40: thirty releasing shows past AniList's 25-entry default page cap.
 // The E2E mock answers each id batch from this pool (see mocks.ts), so a
@@ -69,12 +79,14 @@ export const libraryAiringPool: LibraryAiringEntry[] = [
   ...Array.from({ length: 30 }, (_, index): LibraryAiringEntry => {
     return {
       id: 5000 + index,
+      episodes: 12,
       nextAiringEpisode: {
         episode: 5,
         airingAt: Math.floor(Date.now() / 1000) + 2 * 24 * 60 * 60,
       },
     };
   }),
+  finishedAiringEntry,
 ];
 
 // Unaired shows carry a premiere date and no episode count (Phase 28).

@@ -194,6 +194,7 @@ pub fn run() {
             library::save_anime,
             library::update_watch_status,
             library::update_episodes_seen,
+            library::update_episode_count,
             library::delete_anime,
             library::get_library,
             library::get_library_by_status,

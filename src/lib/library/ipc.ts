@@ -23,6 +23,11 @@ export interface UpdateEpisodesSeenArgs {
   episodesSeen: number;
 }
 
+export interface UpdateEpisodeCountArgs {
+  anilistId: number;
+  episodeCount: number;
+}
+
 export function saveAnime(args: SaveAnimeArgs): Promise<string> {
   return invoke("save_anime", { ...args });
 }
@@ -33,6 +38,10 @@ export function updateWatchStatus(args: UpdateWatchStatusArgs): Promise<void> {
 
 export function updateEpisodesSeen(args: UpdateEpisodesSeenArgs): Promise<void> {
   return invoke("update_episodes_seen", { ...args });
+}
+
+export function updateEpisodeCount(args: UpdateEpisodeCountArgs): Promise<void> {
+  return invoke("update_episode_count", { ...args });
 }
 
 export function deleteAnime(anilistId: number): Promise<void> {

@@ -91,6 +91,32 @@ test("every releasing show keeps its badge past the 25-entry page cap", async ({
   await expect(page.getByText(/^Ep 5 /)).toHaveCount(30);
 });
 
+test("a stale episode-count snapshot refreshes from the batched query", async ({ page }) => {
+  // A finished show saved while its count was TBA (Phase 43): the row's
+  // snapshot is null while the batched airing query carries the live 12.
+  await page.addInitScript(`
+    window.__E2E_LIBRARY = [{
+      anilist_id: 6000,
+      title: "Finished Show",
+      cover_image_path: "covers/6000.jpg",
+      episode_count: null,
+      season: "FALL",
+      year: 2023,
+      format: "TV",
+      status: "completed",
+      episodes_seen: 10,
+      saved_at: "2024-01-01T00:00:00.000Z",
+      updated_at: "2024-01-01T00:00:00.000Z",
+    }];
+  `);
+  await page.goto("/library");
+
+  // The refresh lands and the card gains its "/ total" half.
+  const card = page.getByRole("link", { name: /Finished Show/ });
+  await expect(card).toBeVisible();
+  await expect(card.getByText("10 / 12 episodes")).toBeVisible();
+});
+
 test("a rejected save shows an error toast and rolls back to the button", async ({ page }) => {
   await page.goto("/anime/21");
   await expect(page.getByRole("heading", { name: "Sousou no Frieren", exact: true })).toBeVisible();

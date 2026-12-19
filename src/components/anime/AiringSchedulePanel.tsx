@@ -9,6 +9,7 @@ import { groupScheduleByDay, scheduleEpisodeLabel } from "@/lib/anilist/airing";
 import { useLibraryAiring } from "@/lib/anilist/hooks";
 import type { NextAiringEpisode } from "@/lib/anilist/types";
 import { useLibrary } from "@/lib/library/hooks";
+import { useEpisodeCountRefresh } from "@/lib/library/episode-count";
 
 interface ScheduleRow {
   id: number;
@@ -25,6 +26,7 @@ export function AiringSchedulePanel() {
   const { data: library } = useLibrary();
   const ids = (library ?? []).map((anime) => anime.anilist_id).sort((a, b) => a - b);
   const { data: airing, isPending, isError, refetch } = useLibraryAiring(ids);
+  useEpisodeCountRefresh(library ?? [], airing ?? []);
 
   if (!library || library.length === 0) {
     return null;

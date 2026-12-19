@@ -6,6 +6,7 @@ import { useOnline } from "@/hooks/useOnline";
 import { useLibraryAiring } from "@/lib/anilist/hooks";
 import type { NextAiringEpisode } from "@/lib/anilist/types";
 import { useLibrary } from "@/lib/library/hooks";
+import { useEpisodeCountRefresh } from "@/lib/library/episode-count";
 import { isWatchStatus, type WatchStatus } from "@/lib/library/types";
 
 const LIBRARY_TABS: { value: WatchStatus | "all"; label: string }[] = [
@@ -35,6 +36,7 @@ function LibraryPage() {
   // badges disappear while the grid keeps rendering from SQLite.
   const ids = (data ?? []).map((anime) => anime.anilist_id).sort((a, b) => a - b);
   const { data: airing } = useLibraryAiring(ids);
+  useEpisodeCountRefresh(data ?? [], airing ?? []);
   const airingById = new Map<number, NextAiringEpisode>();
   for (const entry of airing ?? []) {
     if (entry.nextAiringEpisode) {
